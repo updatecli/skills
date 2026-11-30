@@ -31,7 +31,7 @@ A minimal `updatecli-compose.yaml` at the repository root, built from published 
    - For ecosystems whose versions follow semver, add patch, minor and major `tracks` under `valuesinline.spec` (A1), and tell the user in one line what they get. For Python, do so only for uv projects (A2).
    - For Go, npm, Maven and Python, add a second entry for security updates with `vulnerability.minseverity: "high"` (A3). Suggest `monitor: "active"` on it (L1).
    - Label pipelines that follow one of the user's own releases with `release: "<name>"` (L2), asking for the name if it is not obvious.
-   - Hand written pipelines, if any, go to `updatecli/updatecli.d/<pipelineid>.yaml` (F1, F5, F6), one per file, named in conventional commit form (N2), with a `version` when they use recent settings (M2), where the `local` policy entry picks them up. Pipelines that must change together land in one pull request (N3).
+   - Hand written pipelines, if any, go to `updatecli/updatecli.d/<pipelineid>.yaml` (F1, F5, F6), one per file, named in conventional commit form (N2), with a `version` when they use recent settings (M2), where the `local` policy entry picks them up. They name the git provider directly and read the rest of the SCM settings from `scm.yaml` (S3). Pipelines that must change together land in one pull request (N3).
    - If the root compose file would hold more than about ten entries, split it by ecosystem under `updatecli-compose.d/` (F7), and add the second `autodiscovery/updatecli` entry for the included files (P2).
    - Keep every `.yaml` file valid YAML before templating (M1): quoted `{{ }}` values and comment-hidden control statements, a `.tpl` file only as a last resort.
 

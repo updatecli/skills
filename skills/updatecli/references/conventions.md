@@ -44,11 +44,11 @@ Conventions are grouped by area. An id is the area letter followed by a number c
         - updatecli/updatecli.d/
   ```
 
-  Published policies follow it. Pipelines under the `local` entry are written like a published policy: they read `.scm.*` from the compose `values` (S1, which Updatecli passes to them), take tokens from the environment (S2), and stay valid YAML before templating (M1). Never give the `local` entry its own SCM values or hard coded settings; that keeps a local pipeline ready to move into a published policy unchanged.
+  Published policies follow it. Pipelines under the `local` entry read the owner, repository and branch from the compose `values` (S1, which Updatecli passes to them), name their git provider directly (S3), take tokens from the environment (S2), and stay valid YAML before templating (M1). Never give the `local` entry its own `values` or `valuesinline`: one `scm.yaml` configures every pipeline.
 
   Create `updatecli/updatecli.d/.gitkeep` so the directory exists in every clone, and `updatecli/values.d/scm.yaml` (S1), with `enabled: false` if the project does not use an SCM yet.
 - **Why:** it shows whoever writes the next pipeline where it goes, and that it is picked up with no further change to the compose file. It also gives local pipelines a stable policy id, so `--only-policy-ids local` and `--ignored-policy-ids local` work. Without `.gitkeep`, Git drops the empty directory and every run logs `ERROR: Loading Updatecli manifest "updatecli/updatecli.d": stat updatecli/updatecli.d: no such file or directory`, even though the run succeeds. Updatecli skips `.gitkeep` because of its extension.
-- **Check:** the compose file lists `updatecli/values.d/scm.yaml` in `values` and has a policy with `id: local` whose `config` is `updatecli/updatecli.d/`; that directory exists in Git. The `local` entry has no `values` or `valuesinline` of its own, and every pipeline under it passes the M1, S1 and S2 checks.
+- **Check:** the compose file lists `updatecli/values.d/scm.yaml` in `values` and has a policy with `id: local` whose `config` is `updatecli/updatecli.d/`; that directory exists in Git. The `local` entry has no `values` or `valuesinline` of its own, and every pipeline under it passes the M1, S1, S2 and S3 checks.
 - **Audit severity:** info.
 
 ### F5. Updatecli files use the `.yaml` extension
@@ -250,7 +250,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
   Any other setting also goes under `scm`, named exactly as the field of that provider's `scms.<id>.spec` (for example `user`, `email`, `username`, `commitusingapi`, `url`), so it can be passed straight through. Never put `token` itself in the file; that is what `env_token` is for.
 
-  Local pipelines read these values instead of hard coding them, in the same shape the published policies use. Keep them valid YAML before templating (M1):
+  Manifests that run against several repositories or providers, such as published policies or an organisation's shared pipelines, read these values in the shape below. A pipeline for one repository names its provider directly instead and reads only the other keys (S3). Either way, keep manifests valid YAML before templating (M1):
 
   ```yaml
   # {{ if .scm.enabled }}
@@ -280,7 +280,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
   When several pipelines in one `updatecli.d` share this block, move `scms` and `actions` to a partial such as `_scm.yaml` in that directory.
 - **Why:** the published policies read exactly these keys. With one file, local pipelines and upstream policies are configured the same way, and moving to a fork, another branch or another provider means editing one file. With `enabled: false` (or no values file at all) the same pipelines run locally without any SCM, which makes them easy to try.
-- **Check:** if any policy or pipeline uses an SCM, `updatecli/values.d/scm.yaml` exists, is listed in the compose `values`, and has `scm` as its only top level key. Every key under `scm` is one of the keys above or a field of the `spec` for `scm.kind` (see `references/schemas/manifest.json`, queried as in `references/manifest-basics.md`). No local manifest hard codes an owner, repository or branch that belongs in this file. Render with `enabled: false` and with the real file (`updatecli manifest show --disable-prepare -c <dir> -v updatecli/values.d/scm.yaml`) to check both paths.
+- **Check:** if any policy or pipeline uses an SCM, `updatecli/values.d/scm.yaml` exists, is listed in the compose `values`, and has `scm` as its only top level key. Every key under `scm` is one of the keys above or a field of the `spec` for `scm.kind` (see `references/schemas/manifest.json`, queried as in `references/manifest-basics.md`). No local manifest hard codes an owner, repository or branch that belongs in this file. For a manifest that reads `.scm.enabled`, render with `enabled: false` and with the real file (`updatecli manifest show --disable-prepare -c <dir> -v updatecli/values.d/scm.yaml`) to check both paths.
 - **Audit severity:** warning; error for a literal `token`.
 
 ### S2. Tokens come from the provider's own environment variables when it has them
@@ -300,6 +300,34 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 - **Why:** a manifest that names no token works unchanged on a laptop, in GitHub Actions and with a GitHub App, and switching between them is an environment change, not a manifest change. For GitHub, a `token` line also takes precedence over `GITHUB_TOKEN`, so it silently replaces the token GitHub Actions provides.
 - **Check:** no manifest or values file sets `token` for a `github`, `githubsearch`, `gitea` or `azuredevops` SCM, or for a GitHub resource such as `githubrelease`; `scm.env_token` is set only when `scm.kind` is a provider without environment support. This table reflects the code of Updatecli v0.125.0 (`pkg/plugins/scms`); check it again when that version changes.
 - **Audit severity:** warning.
+
+### S3. Pipelines for one repository name their git provider directly
+
+- **Rule:** a hand written pipeline that only updates its own repository, such as one under the `local` entry (F4), writes its provider as a literal: `kind: github` on the SCM and `kind: github/pullrequest` on the action (`gitlab/mergerequest` for GitLab). It does not read `.scm.kind`, and does not wrap `scms`, `actions` or `scmid` in `{{ if .scm.enabled }}`. It still reads `owner`, `repository`, `branch` and the other provider fields from `updatecli/values.d/scm.yaml` (S1), which keeps `enabled` and `kind` for the published policies.
+
+  ```yaml
+  scms:
+    default:
+      kind: github
+      spec:
+        owner: '{{ .scm.owner }}'
+        repository: '{{ .scm.repository }}'
+        branch: '{{ .scm.branch }}'
+
+  actions:
+    default:
+      kind: github/pullrequest
+      scmid: default
+
+  targets:
+    example:
+      scmid: default
+  ```
+
+  Keep `.scm.kind` and `.scm.enabled` for manifests that run against several repositories or providers: published policies, and a repository that maintains Updatecli pipelines for an organisation.
+- **Why:** a repository has one git provider, so a pipeline that only touches it never switches provider. Templating the kind and toggling the SCM add conditionals that hide what the pipeline does: a reviewer has to render it to read it. Moving to another provider is rare, and then means changing two literal lines. What is given up: `scm.enabled: false` no longer turns the SCM off for these pipelines, so they always clone the repository; `diff` still never pushes or opens a pull request.
+- **Check:** a pipeline under the `local` entry, or any pipeline whose `scms` point at the repository itself, uses neither `.scm.kind` nor `.scm.enabled`. A repository that holds `Policy.yaml` files, or pipelines whose SCM targets other repositories, is exempt.
+- **Audit severity:** info.
 
 ## Labels (L)
 

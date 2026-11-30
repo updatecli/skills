@@ -26,6 +26,26 @@ policies:
         - src: POLICIES.md
           dst: skills/updatecli/references/policies-catalogue.md
 
+  # Keeps the skill's copy of the Updatecli JSON schemas in sync with
+  # https://github.com/updatecli/website/tree/master/content/en/schema/latest,
+  # which is regenerated for every Updatecli release.
+  - name: Sync the Updatecli JSON schemas
+    id: schemas
+    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    valuesinline:
+      title: "chore: sync the Updatecli JSON schemas"
+      pipelineid: schemas
+      src:
+        url: https://github.com/updatecli/website.git
+        branch: master
+      files:
+        - src: content/en/schema/latest/compose/config.json
+          dst: skills/updatecli/references/schemas/compose.json
+        - src: content/en/schema/latest/policy/manifest/config.json
+          dst: skills/updatecli/references/schemas/manifest.json
+        - src: content/en/schema/latest/policy/metadata/config.json
+          dst: skills/updatecli/references/schemas/policy-metadata.json
+
   # Keeps the policy pins of this compose file current (convention P2).
   - name: Updatecli policies
     id: updatecli

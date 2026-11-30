@@ -27,7 +27,8 @@ With no arguments, or when the skill was triggered by a plain request: if the re
 
 Load only what the task needs:
 
-- `${CLAUDE_SKILL_DIR}/references/manifest-basics.md`: pipeline structure, compose files, and the CLI commands to use.
+- `${CLAUDE_SKILL_DIR}/references/manifest-basics.md`: pipeline structure, compose files, the JSON schemas and how to query them, and the CLI commands to use.
+- `${CLAUDE_SKILL_DIR}/references/schemas/`: JSON schemas of the latest release for compose files, manifests and policy metadata. These are synced copies that work offline; the Updatecli website serves the newest ones (see `manifest-basics.md`). Never edit them by hand, and query `manifest.json` with `jq` instead of reading it.
 - `${CLAUDE_SKILL_DIR}/references/autodiscovery.md`: which crawler covers which files.
 - `${CLAUDE_SKILL_DIR}/references/update-scenarios.md`: other places versions are pinned, and the policy or local pipeline that covers each.
 - `${CLAUDE_SKILL_DIR}/references/policies.md`: choosing, configuring and pinning published policies.
@@ -38,7 +39,7 @@ Load only what the task needs:
 
 These hold for every command. Each comes with its reason so you can apply it sensibly to cases not listed.
 
-- **The installed CLI is the source of truth.** Updatecli evolves quickly and these notes may lag. Check with `updatecli version`, validate with `updatecli manifest validate`, and when unsure of a field, read `updatecli jsonschema` output rather than guessing.
+- **Target the latest Updatecli release.** It is the only version the skill supports. Updatecli changes quickly and these notes may lag. When unsure of a field, query the JSON schemas instead of guessing: the local copy first, the website endpoint when the copy may be out of date (see `manifest-basics.md`). Then validate with `updatecli manifest validate`. Check `updatecli version`, and suggest upgrading when it is older.
 - **Prefer published policies over hand written pipelines.** They are maintained upstream and keep working as dependencies are added, which leaves the repository only a pinned reference to maintain. Write a pipeline by hand when the user prefers to maintain everything themselves, or for what no policy covers, and say why (P3).
 - **Dry run before proposing.** Run `diff` (never `apply`) to show what a manifest would change. `apply` commits, pushes and opens pull requests; run it only when the user explicitly asks.
 - **Pin policies by tag and digest (P1).** A tag can be republished; the digest guarantees what runs.

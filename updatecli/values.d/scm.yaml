@@ -1,0 +1,8 @@
+scm:
+  enabled: true
+  kind: github
+  owner: updatecli
+  repository: skills
+  branch: main
+  user: updatecli
+  email: bot@updatecli.io

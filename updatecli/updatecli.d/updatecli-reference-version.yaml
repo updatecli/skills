@@ -1,0 +1,50 @@
+# The references state which Updatecli version they were written against.
+# Bump that mention when a new Updatecli release is out, so a reviewer
+# knows to check the crawler list and the CLI flags again.
+name: "chore: bump Updatecli reference version"
+pipelineid: updatecli-reference-version
+
+# Shared SCM settings come from updatecli/values.d/scm.yaml (convention S1).
+# {{ if .scm.enabled }}
+scms:
+  default:
+    kind: '{{ default "github" .scm.kind }}'
+    spec:
+      owner: '{{ .scm.owner }}'
+      repository: '{{ .scm.repository }}'
+      branch: '{{ default "main" .scm.branch }}'
+      user: '{{ .scm.user }}'
+      email: '{{ .scm.email }}'
+      # {{ if .scm.env_token }}
+      token: '{{ requiredEnv .scm.env_token }}'
+      # {{ end }}
+
+actions:
+  default:
+    kind: '{{ if eq (default "github" .scm.kind) "gitlab" }}gitlab/mergerequest{{ else }}{{ default "github" .scm.kind }}/pullrequest{{ end }}'
+    scmid: default
+    title: 'chore: bump Updatecli reference version'
+# {{ end }}
+
+sources:
+  updatecli:
+    name: Get latest Updatecli release
+    kind: githubrelease
+    spec:
+      owner: updatecli
+      repository: updatecli
+      versionfilter:
+        kind: semver
+
+targets:
+  autodiscovery:
+    name: Update the version mentioned in references/autodiscovery.md
+    kind: file
+    sourceid: updatecli
+    # {{ if .scm.enabled }}
+    scmid: default
+    # {{ end }}
+    spec:
+      file: skills/updatecli/references/autodiscovery.md
+      matchpattern: 'This table reflects Updatecli v[0-9.]+\.'
+      replacepattern: 'This table reflects Updatecli {{ source "updatecli" }}.'

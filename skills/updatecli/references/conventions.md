@@ -1,0 +1,407 @@
+# Conventions
+
+`init` follows these when writing files and `audit` checks them when reviewing, except where a convention says otherwise. Cite a convention by its id in findings, for example "F2: `updatecli.d/values.yaml` is a values file".
+
+A file is a **pipeline manifest** when it has at least one of the top level keys `sources`, `conditions`, `targets` or `autodiscovery`. A `.tpl` file (see M1) is always treated as a pipeline manifest, since it may not parse before rendering. A file whose name starts with `_` is a **partial**: Updatecli merges it into every manifest of the same directory, so it may hold only `scms` or `actions`.
+
+Conventions are grouped by area. An id is the area letter followed by a number counted within that area, such as F2 or S1. Ids are stable: cite them in findings and reviews, never renumber them, and give a new convention the next number of its area.
+
+## File layout (F)
+
+### F1. Pipeline manifests live under a directory named `updatecli.d`
+
+- **Rule:** write hand written pipelines to `updatecli/updatecli.d/<name>.yaml`. In a monorepo, a per component `updatecli.d` (such as `services/api/updatecli.d/`) is fine. A repository with a single pipeline may use `updatecli.yaml` at the root instead.
+- **Why:** SchemaStore maps `**/updatecli.d/**/*.yaml` (also `.yml` and `.json`), `updatecli.yaml` and `updatecli.yml` to the Updatecli manifest schema. VS Code, JetBrains and any YAML language server then give completion and validation with no setup. A manifest anywhere else gets none.
+- **Check:** every pipeline manifest has a directory named `updatecli.d` in its path, or is named `updatecli.yaml` or `updatecli.yml`.
+- **Audit severity:** warning.
+
+### F2. Values files live outside `updatecli.d`
+
+- **Rule:** write shared values to `updatecli/values.d/<name>.yaml`.
+- **Why:** a values file inside `updatecli.d` is checked against the manifest schema, so the IDE shows false errors, and `updatecli pipeline diff -c updatecli.d/` loads it as a pipeline.
+- **Check:** every file under an `updatecli.d` directory is a pipeline manifest, a partial, or a file Updatecli skips because of its extension (such as `.gitkeep` or `README.md`; Updatecli loads `.yaml`, `.yml`, `.json`, `.cue`, `.tpl` and `.tmpl`).
+- **Audit severity:** error.
+
+### F3. The compose file is `updatecli-compose.yaml` at the repository root
+
+- **Rule:** name the entry point `updatecli-compose.yaml` and put it at the repository root. Put compose files it `include`s under `updatecli-compose.d/`.
+- **Why:** these are the names SchemaStore maps to the compose schema, and `updatecli-compose.yaml` is the file `updatecli compose` reads when no `-f` flag is given.
+- **Check:** `updatecli compose show` works from the repository root with no `-f` flag, and every included compose file is under `updatecli-compose.d/`.
+- **Audit severity:** info.
+
+### F4. The compose file always offers a local policy
+
+- **Rule:** every `updatecli-compose.yaml` starts with the shared values and a policy entry for local pipelines, even when it has no local pipelines yet:
+
+  ```yaml
+  values:
+    - updatecli/values.d/scm.yaml
+
+  policies:
+    - name: Local pipelines
+      id: local
+      config:
+        - updatecli/updatecli.d/
+  ```
+
+  Published policies follow it. Pipelines under the `local` entry are written like a published policy: they read `.scm.*` from the compose `values` (S1, which Updatecli passes to them), take tokens from the environment (S2), and stay valid YAML before templating (M1). Never give the `local` entry its own SCM values or hard coded settings; that keeps a local pipeline ready to move into a published policy unchanged.
+
+  Create `updatecli/updatecli.d/.gitkeep` so the directory exists in every clone, and `updatecli/values.d/scm.yaml` (S1), with `enabled: false` if the project does not use an SCM yet.
+- **Why:** it shows whoever writes the next pipeline where it goes, and that it is picked up with no further change to the compose file. It also gives local pipelines a stable policy id, so `--only-policy-ids local` and `--ignored-policy-ids local` work. Without `.gitkeep`, Git drops the empty directory and every run logs `ERROR: Loading Updatecli manifest "updatecli/updatecli.d": stat updatecli/updatecli.d: no such file or directory`, even though the run succeeds. Updatecli skips `.gitkeep` because of its extension.
+- **Check:** the compose file lists `updatecli/values.d/scm.yaml` in `values` and has a policy with `id: local` whose `config` is `updatecli/updatecli.d/`; that directory exists in Git. The `local` entry has no `values` or `valuesinline` of its own, and every pipeline under it passes the M1, S1 and S2 checks.
+- **Audit severity:** info.
+
+### F5. Updatecli files use the `.yaml` extension
+
+- **Rule:** name manifests, values files and compose files `*.yaml`, never `*.yml`. A full Go template uses `.tpl` (M1).
+- **Why:** Updatecli and SchemaStore accept both, but one spelling keeps globs, `only` rules, reviews and searches simple. `.yaml` is the extension the published policies and the default file names (`updatecli.yaml`, `updatecli-compose.yaml`) use.
+- **Check:** no Updatecli file ends in `.yml`.
+- **Audit severity:** info.
+
+### F6. One pipeline per file, named after its `pipelineid`
+
+- **Rule:** each file in `updatecli.d` holds a single pipeline, and its name is the pipeline's `pipelineid` plus the extension: `pipelineid: golangci-lint` lives in `updatecli/updatecli.d/golangci-lint.yaml`. When several pipelines share one `pipelineid` (N3), they live in a folder named after it instead, one file per pipeline: `updatecli/updatecli.d/go-toolchain/setup-go.yaml`. Partials (`_*.yaml`) are exempt.
+- **Why:** finding the file behind a pull request branch, a Udash entry or a `--pipeline-ids` filter becomes a file name lookup, and renaming a pipeline shows up as a file rename in review.
+- **Check:** every pipeline manifest under `updatecli.d` contains one pipeline, and its `pipelineid` equals its file name without extension or, for a shared `pipelineid`, the name of its folder.
+- **Audit severity:** info.
+
+### F7. Large compose files are split by ecosystem under `updatecli-compose.d`
+
+- **Rule:** keep a single `updatecli-compose.yaml` while it stays short. Once it holds more than about ten policy entries, move each ecosystem's entries (routine, tracks, security) into `updatecli-compose.d/<ecosystem>.yaml` and list them under `include` in the root file. The root keeps the shared `values`, the `local` entry (F4), the `autodiscovery/updatecli` entries (P2) and the CI scaffold (C1).
+- **Why:** one file per ecosystem keeps reviews and ownership small, and keeps the root readable as the table of contents. `updatecli-compose.d` is the folder SchemaStore maps to the compose schema.
+- **Watch for:**
+  - An included file does not inherit the root's `values`: it must list the shared SCM file itself (S1), as a path relative to the included file, such as `../updatecli/values.d/scm.yaml`. Without it, `.scm.*` renders as `<no value>`.
+  - Every path in an included file (`values`, `config`) is resolved from that file's directory, not from the repository root.
+  - Policy `id` values stay unique across the root and every included file (N1), since `--only-policy-ids` sees them all.
+  - `autodiscovery/updatecli` only looks for `updatecli-compose.yaml` by default, so it misses pins in included files: add a second entry for them (P2).
+- **Check:** a root compose file with more than about ten entries uses `include`; every included file lives under `updatecli-compose.d/`, lists the shared SCM values, and is covered by an `autodiscovery/updatecli` entry.
+- **Audit severity:** info for a long root file; warning for an included file without the shared values or without P2 coverage.
+
+The SchemaStore patterns in this section were checked on 2026-11-30 against https://www.schemastore.org/api/json/catalog.json. If they change, update the **Why** lines and the checks.
+
+## Writing manifests (M)
+
+### M1. `.yaml` manifests stay valid YAML before templating
+
+- **Rule:** a `.yaml` manifest must be valid YAML, and pass the schema, *before* Updatecli fills in its templates. Pick the first option that works:
+  1. No templating at all.
+  2. Template expressions inside quoted string values: `token: '{{ requiredEnv "GITHUB_TOKEN" }}'`, `branch: '{{ .scm.branch }}'`.
+  3. Control statements hidden behind YAML comments, so the unrendered file is still YAML:
+
+     ```yaml
+     # {{ if .scm.enabled }}
+     scms:
+       default:
+         kind: github
+         spec:
+           branch: '{{ .scm.branch }}'
+     # {{ end }}
+     labels:
+       #{{- range $key, $value := .pipeline.labels }}
+       '{{ $key }}': '{{ $value }}'
+       #{{- end }}
+     ```
+
+  4. Only when none of the above can express it: a full Go template file with the `.tpl` extension, for example `updatecli/updatecli.d/<name>.tpl`. Say in a comment at the top of the file why it needs to be a template.
+- **Why:** IDEs apply the JSON schema to the file as written, not as rendered. A `.yaml` file with bare `{{ }}` blocks is invalid YAML, so the editor shows errors and loses completion everywhere in it. SchemaStore does not match `.tpl`, so a true template gets no false errors, and the extension tells readers what to expect. Updatecli loads `.tpl` files from an `updatecli.d` directory like any other manifest.
+- **Watch for:** with option 3, both branches of an `if` / `else` are present in the unrendered file. Repeating the same key in both branches gives duplicate keys, which YAML tools reject. Put the condition inside the key's value, or use separate keys.
+- **Watch for:** in option 2, a quoted template gives a string. For a field the schema types as a boolean or number, use option 3 around literal values instead.
+- **Check:** `updatecli manifest validate --disable-templating -c <file>` passes for every `.yaml` and `.yml` manifest. A `.tpl` manifest is exempt, but `audit` asks whether options 1 to 3 would do.
+- **Audit severity:** warning for a `.yaml` manifest that fails the check; info for a `.tpl` that could be plain YAML.
+
+### M2. Hand written pipelines declare the Updatecli version they need
+
+- **Rule:** when a hand written pipeline uses a setting that only recent Updatecli releases support, set the top level `version` to the oldest release supporting all of them, for example `version: "0.125.0"` for `tracks`. When you are unsure, use the version you validated the pipeline with (`updatecli version`).
+
+  | Setting | Needs Updatecli |
+  |---------|-----------------|
+  | `tracks` (A1, A2) | 0.125.0 |
+  | `vulnerability` on `golang/gomod` or `npm` (A3) | 0.122.0 |
+  | `vulnerability` on `maven` (A3) | 0.124.0 |
+  | `vulnerability` on `pyproject` (A3) | 0.125.0 |
+
+- **Why:** an older Updatecli then reports `pipeline "…" requires Updatecli version greater than or equal to "0.125.0", skipping` and `updatecli manifest validate` fails with a version compatibility error, instead of a confusing error about a setting it does not know. That points whoever runs it, often a CI job pinned to an old version, straight at the fix.
+- **Check:** a pipeline using a setting from the table sets `version` to at least the version listed. Both `0.125.0` and `v0.125.0` are accepted.
+- **Audit severity:** warning.
+
+## Naming (N)
+
+### N1. A policy entry's `id` and `pipelineid` are the same kebab-case name
+
+- **Rule:** give every policy entry in a compose file an `id`, and set its `valuesinline.pipelineid` to the same value. Use `<ecosystem>[-<purpose>]` in kebab-case: lowercase letters, digits and `-`, with no `/` and no `_`. For example `golang` for routine Go updates and `golang-vulnerability` for its security entry (A3). The `local` entry (F4) is the exception: its pipelines carry their own `pipelineid` (F6).
+- **Why:** the `id` is what `--only-policy-ids` and `--ignored-policy-ids` select, and the `pipelineid` drives branch names (`updatecli_<branch>_<pipelineid>`), pull request reuse and Udash identity; one name for both keeps them easy to match. `/` can break branches: git cannot hold `updatecli_main_golang` and `updatecli_main_golang/vulnerability` together. `_` is the separator Updatecli itself uses in generated ids (`<pipelineid>_<crawler>_<track>`), so it would make those ambiguous. Two entries of the same policy without distinct `pipelineid` values generate the same ids and fight over the same pull requests.
+- **Check:** every policy entry other than `local` has an `id` matching `^[a-z0-9]+(-[a-z0-9]+)*$` and a `valuesinline.pipelineid` equal to it; ids are unique in the compose file and its includes.
+- **Audit severity:** warning for a missing or duplicated `pipelineid`, or one containing `/`; info otherwise.
+
+### N2. Pipeline names follow conventional commits
+
+- **Rule:** a hand written pipeline's `name` reads `<type>(<scope>): <what it does>`, for example `deps(golangci-lint): bump golangci-lint version`. Use `deps` for dependency updates; other conventional types such as `ci`, `docs` or `chore` for anything else. The scope is the ecosystem or the tool being updated, in lowercase. Leave the action `title` unset so the pull request takes the pipeline name.
+- **Why:** published policies already title their pull requests this way (`deps(go): bump module …`), so local and upstream pull requests read alike, sort together, and work with tools that parse conventional commits, such as changelog generators.
+- **Check:** every hand written pipeline `name` matches `^[a-z]+(\([a-z0-9.-]+\))?: .+`.
+- **Audit severity:** info.
+
+### N3. Hand written pipelines that must change together share a pull request
+
+- **Rule:** when several hand written pipelines update things that must change together, make them land in one pull request:
+  - if they read the same source, merge them into one pipeline with one source and several targets;
+  - otherwise give them the same `pipelineid`, with identical `scms` and `actions` settings, and put them in a folder named after it (F6).
+
+  The shared `pipelineid` follows N1's character rules (kebab-case, no `/` or `_`). Typical case: the Go version in `go.mod`, in `actions/setup-go` steps and in a `golang` base image, where updating one without the others breaks the build.
+- **Why:** pipelines with the same `pipelineid` and SCM settings use the same working branch, so they update one pull request; Updatecli merges each pipeline's report into its description. Reviewers then see the whole change, and the repository never sits half updated between two merges.
+- **Do not group:**
+  - pipelines just to have fewer pull requests when their changes are independent: one blocked update would hold back the others, and none can be merged or reverted alone;
+  - pipelines across tracks (A1, A2), or a security update with routine ones (A3);
+  - autodiscovery results: use the crawler's `groupby` instead;
+  - policy entries, which keep distinct `pipelineid` values (N1).
+- **Check:** pipelines sharing a `pipelineid` have identical `scms` and `actions` settings and live in one folder named after it.
+- **Audit severity:** info. Suggest grouping when two or more hand written pipelines read the same source, or update versions that must match (the same tool or toolchain in different files), and say what the user gives up. Never suggest it only to reduce the number of pull requests.
+
+## Policies (P)
+
+### P1. Policies are pinned by tag and digest
+
+- **Rule:** reference a published policy as `<name>:<version>@sha256:<digest>`. See `policies.md` for how to resolve the digest.
+- **Why:** the tag tells humans which version runs; the digest guarantees it, since a tag can be republished.
+- **Check:** every `policy:` value has both a tag and an `@sha256:` digest.
+- **Audit severity:** warning.
+
+### P2. The compose file keeps its own policies up to date
+
+- **Rule:** include the `autodiscovery/updatecli` policy, pointed at the repository's own `updatecli-compose.yaml` (and the compose files it includes), so Updatecli proposes new policy versions and digests itself.
+- **Why:** pinned policies (P1) otherwise go stale silently. With this entry, keeping policies current is a pull request to review, like any other dependency.
+  When the compose file includes others (F7), add a second entry for them, with its own `id` and `pipelineid` (N1), since the crawler only looks for `updatecli-compose.yaml` by default:
+
+  ```yaml
+  - name: Updatecli policies in included compose files
+    id: updatecli-included
+    policy: ghcr.io/updatecli/policies/autodiscovery/updatecli:<version>@sha256:<digest>
+    valuesinline:
+      pipelineid: updatecli-included
+      spec:
+        rootdir: updatecli-compose.d
+        files:
+          - "*.yaml"
+  ```
+
+- **Check:** a compose file that uses published policies also has an `autodiscovery/updatecli` entry covering it, and its included files, if any, are covered by one too.
+- **Audit severity:** warning.
+
+### P3. Prefer published policies, from the `autodiscovery/*` family
+
+- **Rule:** cover an ecosystem with a published policy from `policies-catalogue.md` rather than a hand written pipeline, unless the user prefers to maintain their own. Where both exist, prefer `autodiscovery/<name>` over the older `<name>/autodiscovery`.
+- **Why:** published policies are maintained upstream, which leaves the repository only a pinned reference to keep current (P2). The `autodiscovery/*` family is the maintained one.
+- **Check:** each ecosystem detected in the repository is covered by a published policy, or by local pipelines on purpose; no older `<name>/autodiscovery` policy is used where an `autodiscovery/<name>` one exists.
+- **Audit severity:** info. Hand written pipelines kept on purpose are never a defect.
+
+## Git hosting (S)
+
+### S1. Shared SCM settings live in `updatecli/values.d/scm.yaml`
+
+- **Rule:** put the settings for the git hosting provider in `updatecli/values.d/scm.yaml`, under a single top level `scm` key, and list that file in the compose file's `values`. Use these keys:
+
+  ```yaml
+  scm:
+    # Enable or disable the SCM integration. Optional if the project always works with the same SCM.
+    enabled: false
+    # SCM kind. Accepted values: github, gitea, bitbucket, gitlab, stash.
+    # Optional if the project only ever uses one provider.
+    kind: github
+    # Environment variable holding the token. Only for providers that cannot
+    # read a token from the environment on their own (S2).
+    # env_token: GITLAB_TOKEN
+    # owner, repository and branch work with every provider except plain git.
+    owner: <owner>
+    repository: <repository>
+    branch: main
+  ```
+
+  Any other setting also goes under `scm`, named exactly as the field of that provider's `scms.<id>.spec` (for example `user`, `email`, `username`, `commitusingapi`, `url`), so it can be passed straight through. Never put `token` itself in the file; that is what `env_token` is for.
+
+  Local pipelines read these values instead of hard coding them, in the same shape the published policies use. Keep them valid YAML before templating (M1):
+
+  ```yaml
+  # {{ if .scm.enabled }}
+  scms:
+    default:
+      kind: '{{ default "github" .scm.kind }}'
+      spec:
+        owner: '{{ .scm.owner }}'
+        repository: '{{ .scm.repository }}'
+        branch: '{{ default "main" .scm.branch }}'
+        # {{ if .scm.env_token }}
+        token: '{{ requiredEnv .scm.env_token }}'
+        # {{ end }}
+
+  actions:
+    default:
+      kind: '{{ if eq (default "github" .scm.kind) "gitlab" }}gitlab/mergerequest{{ else }}{{ default "github" .scm.kind }}/pullrequest{{ end }}'
+      scmid: default
+  # {{ end }}
+
+  targets:
+    example:
+      # {{ if .scm.enabled }}
+      scmid: default
+      # {{ end }}
+  ```
+
+  When several pipelines in one `updatecli.d` share this block, move `scms` and `actions` to a partial such as `_scm.yaml` in that directory.
+- **Why:** the published policies read exactly these keys. With one file, local pipelines and upstream policies are configured the same way, and moving to a fork, another branch or another provider means editing one file. With `enabled: false` (or no values file at all) the same pipelines run locally without any SCM, which makes them easy to try.
+- **Check:** if any policy or pipeline uses an SCM, `updatecli/values.d/scm.yaml` exists, is listed in the compose `values`, and has `scm` as its only top level key. Every key under `scm` is one of the keys above or a field of the `spec` for `scm.kind` (see `updatecli jsonschema`). No local manifest hard codes an owner, repository or branch that belongs in this file. Render with `enabled: false` and with the real file (`updatecli manifest show --disable-prepare -c <dir> -v updatecli/values.d/scm.yaml`) to check both paths.
+- **Audit severity:** warning; error for a literal `token`.
+
+### S2. Tokens come from the provider's own environment variables when it has them
+
+- **Rule:** when the provider reads its token from the environment by itself, leave `token` out of manifests and values entirely, and do not set `scm.env_token`. Tell the user which variable to export instead. Only for providers without such support, set `scm.env_token` and read it with `token: '{{ requiredEnv .scm.env_token }}'` (S1).
+
+  | Kind | Environment variables Updatecli reads by itself | Order |
+  |------|--------------------------------------------------|-------|
+  | `github`, `githubsearch` (also `githubrelease` and other GitHub resources) | `UPDATECLI_GITHUB_TOKEN` (with optional `UPDATECLI_GITHUB_USERNAME`); or a GitHub App: `UPDATECLI_GITHUB_APP_CLIENT_ID`, `UPDATECLI_GITHUB_APP_PRIVATE_KEY` or `UPDATECLI_GITHUB_APP_PRIVATE_KEY_PATH`, `UPDATECLI_GITHUB_APP_INSTALLATION_ID`, optional `UPDATECLI_GITHUB_APP_EXPIRATION_TIME`; then `GITHUB_TOKEN` | `UPDATECLI_GITHUB_TOKEN`, then the App, then a `token` in the manifest, then `GITHUB_TOKEN` |
+  | `gitea` | `UPDATECLI_GITEA_TOKEN`, `UPDATECLI_GITEA_USERNAME` | used when the manifest sets no `token` |
+  | `azuredevops`, `azuredevopssearch` | `UPDATECLI_AZURE_DEVOPS_TOKEN`, `UPDATECLI_AZURE_DEVOPS_USERNAME` | override the manifest |
+  | `gitlab`, `gitlabsearch`, `bitbucket`, `stash`, `git` | none | set `scm.env_token`, using the names the Updatecli docs use: `GITLAB_TOKEN` for GitLab, `BITBUCKET_TOKEN` (or `BITBUCKET_PASSWORD` for an app password) for Bitbucket and Stash, `GIT_PASSWORD` for plain git |
+
+  One more source exists but is rarely needed: the SCM Updatecli guesses from the local checkout (id `local`) also reads `UPDATECLI_SCM_LOCAL_<FIELD>` overrides, such as `UPDATECLI_SCM_LOCAL_BRANCH`.
+
+  Prefer the `UPDATECLI_*` names: they are specific to Updatecli, so a token scoped for Updatecli is not picked up by other tools by accident. `GITHUB_TOKEN` is the fallback that makes GitHub Actions work with no setup.
+- **Why:** a manifest that names no token works unchanged on a laptop, in GitHub Actions and with a GitHub App, and switching between them is an environment change, not a manifest change. For GitHub, a `token` line also takes precedence over `GITHUB_TOKEN`, so it silently replaces the token GitHub Actions provides.
+- **Check:** no manifest or values file sets `token` for a `github`, `githubsearch`, `gitea` or `azuredevops` SCM, or for a GitHub resource such as `githubrelease`; `scm.env_token` is set only when `scm.kind` is a provider without environment support. This table reflects the code of Updatecli v0.125.0 (`pkg/plugins/scms`); check it again when that version changes.
+- **Audit severity:** warning.
+
+## Labels (L)
+
+Labels are set with the top level `labels` key of a pipeline, or with `valuesinline.pipeline.labels` for a published policy. Autodiscovery copies its labels onto every pipeline it generates. `--labels key:value` on `updatecli compose` or `updatecli pipeline` commands selects pipelines by label, and Udash shows them.
+
+Not every published policy accepts `pipeline.labels` (as of this writing, `autodiscovery/all`, `pulumi`, `releasepost/releasepost`, `golangci-lint/githubaction`, and the `hugo`, `nodejs` and `npm` Netlify or GitHub Action policies do not); check its `values.yaml` before relying on a label.
+
+### L1. `monitor: "active"` marks pipelines to watch closely
+
+- **Rule:** add `monitor: "active"` to pipelines whose updates should be checked and handled as soon as possible. Do not write `monitor: "passive"`: passive is what no label means.
+- **Why:** it separates the few pipelines someone must act on quickly from the many that can wait, so dashboards and alerts can focus on them. Leaving the default implicit keeps the label meaningful: if it is present, it matters.
+- **When to use it:** ask the user which updates they need to react to quickly. A good default to suggest is the security updates entries (A3).
+- **Check:** `monitor`, when present, is `active`.
+- **Audit severity:** info for `monitor: "passive"` (remove it, it is the default); warning for any other value.
+
+### L2. `release: "<name>"` marks pipelines tied to an internal release
+
+- **Rule:** when a pipeline updates something that comes from one of the user's own releases, such as the deployed version of an internal application, its Helm chart or image tag, or documentation quoting that version, label it `release: "<name>"` with the release's name, for example `release: "myApp"`. Use the same value everywhere for one release; keep the casing the project uses.
+- **Why:** the release process can then run exactly the pipelines it affects, at release time, rather than waiting for the next scheduled run: `updatecli compose apply --labels release:myApp`. The published policies repository does this with `release: "updatecli-policies"`.
+- **When to use it:** when writing such a pipeline, or when `init` or `audit` detects one: a source reading a release, tag, image or chart published by the user's own organisation. Ask the user for the release name if it is not obvious.
+- **Check:** every pipeline whose source tracks an internal release carries a `release` label; all pipelines for one release use the same value.
+- **Audit severity:** info.
+
+## Continuous integration (C)
+
+### C1. GitHub workflows come from the scaffold policy, when that loses nothing
+
+- **Rule:** on GitHub, install and maintain the Updatecli workflows with the `updatecli/githubaction/scaffold` policy (see `policies-catalogue.md`), but only when doing so is not a regression. It writes `updatecli.yaml` (`compose apply` on release, schedule and manual runs), `updatecli_test.yaml` (`compose diff` on pull requests) and `updatecli_update.yaml` (refreshes existing pull requests) in `gha.workflow_dir`, and keeps their action digests and Updatecli version current.
+  - **No Updatecli workflow yet:** offer the scaffold. Set `gha.auth: token` unless the repository already has the `UPDATECLIBOT_APP_*` secrets: the default, `app`, fails until they exist. Enable `gha.golang` or `gha.npm` when the crawlers need those toolchains, and add the `--labels=monitor:active` matrix leg to `gha.update.matrix` when pipelines use L1. If the repository needs something the scaffold cannot set up, such as `uv` for a Python uv project (A2), a registry login, a self-hosted runner or extra environment variables, write the workflow by hand instead, or point `template_path` at a customised copy of the template.
+  - **Updatecli workflows already exist** (any workflow running `updatecli` or using `updatecli/updatecli-action`): adopt the scaffold only if every trigger, schedule, credential, setup step, environment variable, runner and `updatecli` argument they use can be expressed with the scaffold's values. Otherwise keep them, and keep their versions current with the `updatecli/githubaction` policy instead. When adopting, remove or rename the existing workflows in the same change, since the scaffold writes fixed file names and two copies would both run, and tell the user what changes, such as the schedule.
+- **Why:** the scaffold rewrites its files in full on every run, so anything its values cannot express is lost on the first run and again on every run after. That is fine for a repository starting from nothing, and a silent regression for one whose workflows were tuned on purpose. The templates install only Go and Node, run on `ubuntu-latest`, and use fixed triggers.
+- **Watch for:**
+  - Never combine it with the `updatecli/githubaction` policy: both rewrite the same workflow files and revert each other on every run, opening a pull request each time.
+  - Hand edits to scaffolded files are reverted on the next run; customise through its values or `template_path`.
+  - The token running it needs the `workflow` scope (a personal access token), or `Workflows: write` for a GitHub App.
+  - The workflows run `updatecli compose`, so the repository needs an `updatecli-compose.yaml` (F3).
+- **Check:** the compose file never has both a `updatecli/githubaction/scaffold` and a `updatecli/githubaction` entry; scaffolded workflows have no hand written twin; repositories with hand written Updatecli workflows keep them current with `updatecli/githubaction`.
+- **Audit severity:** error when both policies are present or two workflows run the same `compose apply`; info to suggest the scaffold only when it can reproduce the existing workflows exactly; nothing otherwise.
+
+## New autodiscovery configurations (A)
+
+### A1. New autodiscovery configurations use `tracks` when versions follow semver
+
+- **Applies to:** configuring a new policy or crawler only (`init`, or a user asking to add one). `audit` does not check it; discuss it only if the user asks about tracks or how versions are chosen.
+- **Rule:** when the ecosystem's versions follow semantic versioning, split the crawler into patch, minor and major tracks:
+
+  ```yaml
+  tracks:
+    - name: patch
+      versionfilter:
+        kind: semver
+        pattern: patch
+    - name: minor
+      versionfilter:
+        kind: semver
+        pattern: minoronly
+    - name: major
+      versionfilter:
+        kind: semver
+        pattern: majoronly
+  ```
+
+  For a published policy, pass it as `valuesinline.spec.tracks`; every `autodiscovery/*` policy inserts `spec` into its crawler as is. For a local pipeline, put it under the crawler, next to its other settings.
+- **Why:** patch, minor and major updates carry different risk, so they deserve separate pull requests that can be reviewed and merged at different speeds. The three filters do not overlap, and each later track waits while an earlier one still has a pending update, so a major update is proposed once no minor update is pending. Each track's pull request title ends with the track name, and its pipelines carry the label `updatecli.io/track:<name>`, so `--labels updatecli.io/track:major` selects them.
+- **Watch for:**
+  - `tracks` needs Updatecli v0.125.0 or later, everywhere the manifest runs, CI included.
+  - Do not also set `versionfilter` on the crawler: Updatecli rejects a setting set both on the crawler and in a track.
+  - With `groupby: all`, the dependencies of a crawler share one pull request per track, so one pending minor update holds back every major update of that crawler. Prefer `groupby: individual` with tracks unless the user wants few pull requests.
+  - Skip `tracks` where versions are not semver: date based tags, or Docker images with tags such as `latest` or distribution names only. When unsure, run `diff` and check that each track proposes the versions you expect.
+  - Python projects (`pyproject` crawler) follow A2 instead.
+  - A track may also set `age` to wait before proposing a release, for crawlers that support it (`githubaction`, `golang`, `maven`, `npm`, `pyproject`); for example a longer minimum age on `major`.
+  - WASM crawler plugins do not support `tracks`.
+  - `tracks` cannot share a crawler with `vulnerability`; security updates get their own entry (A3).
+
+### A2. New Python (pyproject) configurations use `tracks` for uv projects
+
+- **Applies to:** configuring a new `autodiscovery/pyproject` policy or `pyproject` crawler only. `audit` does not check it; discuss it only if the user asks about tracks or how versions are chosen.
+- **Rule:** when the project is managed with uv (a `uv.lock` next to `pyproject.toml`, or at the uv workspace root), use the same three tracks as A1, with `kind: semver`:
+
+  ```yaml
+  tracks:
+    - name: patch
+      versionfilter:
+        kind: semver
+        pattern: patch
+    - name: minor
+      versionfilter:
+        kind: semver
+        pattern: minoronly
+    - name: major
+      versionfilter:
+        kind: semver
+        pattern: majoronly
+  ```
+
+  Without a `uv.lock`, do not add tracks: the crawler only reports the latest versions and changes nothing, so tracks would only multiply reports.
+- **Why `semver` and not `pep440`:** the crawler's default filter is `pep440` with each dependency's own constraint as pattern, and `pep440` patterns are fixed specifiers such as `>=2.28`. Only the `semver` kind has the relative `patch`, `minoronly` and `majoronly` patterns. The pyproject crawler resolves them from the version `uv.lock` resolves (or, without one, from where the constraint starts or an `==` pin), so `requests` locked at 2.28.0 gets 2.28.x on `patch`.
+- **Watch for:**
+  - Updates run `uv lock --upgrade-package`, which rewrites `uv.lock` only. The constraints in `pyproject.toml` are left untouched and still apply: with `django>=4.2,<6`, the `major` track can never propose 6.x. Tell the user which dependencies have an upper bound that caps a track.
+  - The `uv` command must be installed wherever Updatecli runs, CI included. With a `uv.lock` but no `uv`, the crawler skips the whole `pyproject.toml`.
+  - A dependency with no lower bound (such as `click<9`), no `==` pin and no `uv.lock` entry is skipped with a warning, on every track.
+  - Calendar versioned packages are read as semver: `packaging` 23.1 to 23.2 lands on the `minor` track. That is harmless, just less meaningful.
+  - The crawler's default minimum age of seven days still applies to each track unless the track sets its own `age`.
+  - `tracks` needs Updatecli v0.125.0 or later, as in A1. Security updates are a separate entry (A3).
+
+### A3. New autodiscovery configurations add a security updates entry
+
+- **Applies to:** configuring a new policy or crawler only, and only for crawlers that support it. `audit` does not check it; discuss it only if the user asks about security or vulnerability updates.
+- **Rule:** for each ecosystem whose crawler supports `vulnerability`, add a second entry next to the routine one, using the same policy, that only proposes security fixes for vulnerabilities rated high or above:
+
+  ```yaml
+  - name: Go modules security updates
+    id: golang-vulnerability
+    policy: ghcr.io/updatecli/policies/autodiscovery/golang:<version>@sha256:<digest>
+    valuesinline:
+      pipelineid: golang-vulnerability
+      groupby: individual
+      spec:
+        vulnerability:
+          minseverity: "high"
+  ```
+
+  Copy the routine entry's scoping (`only`, `ignore`, `onlygomodule` and similar) into this entry's `spec`, but not `tracks`, `versionfilter` or `age`. For a local pipeline, write a second manifest with `vulnerability` under the crawler.
+
+  | Crawler | Policy | Since Updatecli |
+  |---------|--------|-----------------|
+  | `golang/gomod` | `autodiscovery/golang` | v0.122.0 |
+  | `npm` | `autodiscovery/npm` | v0.122.0 |
+  | `maven` | `autodiscovery/maven` | v0.124.0 |
+  | `pyproject` | `autodiscovery/pyproject` | v0.125.0 |
+
+- **Why:** routine updates can wait for review, tracks and age filters; a known vulnerability should not. In this mode the crawler leaves dependencies without known vulnerabilities alone and moves vulnerable ones to the lowest version that fixes them (from the OSV database), which is the smallest change that removes the risk. `high` keeps the noise down; vulnerabilities without a severity are always included.
+- **Watch for:**
+  - `vulnerability` cannot be combined with `versionfilter`, `age` or `tracks` on the same crawler (Updatecli fails with `versionfilter can't be combined with vulnerability`), hence the separate entry.
+  - Give it its own `id` and `pipelineid` (N1), such as `golang-vulnerability`. Both entries generate pipelines with the same names, so without distinct `pipelineid` values they end up with the same ids and share pull requests.
+  - `groupby: individual` gives one pull request per vulnerable dependency, which is easier to merge fast.
+  - Some crawlers refuse other settings with it: `onlygoversion` (golang), `ignoreversionconstraints` (npm), `indexurl` (pyproject, since OSV only covers pypi.org). The Go version itself and indirect Go modules are not covered.
+  - Known false positives go in `vulnerability.ignore` (OSV, GHSA or CVE ids), with a comment saying why.

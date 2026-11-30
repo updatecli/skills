@@ -1,0 +1,34 @@
+# Updatecli runs on this repository too.
+name: Updatecli skills
+
+values:
+  - updatecli/values.d/scm.yaml
+
+policies:
+  - name: Local pipelines
+    id: local
+    config:
+      - updatecli/updatecli.d/
+
+  # Keeps the skill's copy of the published policy catalogue in sync with
+  # https://github.com/updatecli/policies/blob/main/POLICIES.md, which is
+  # regenerated upstream whenever a policy is published.
+  - name: Sync the policy catalogue
+    id: policies-catalogue
+    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    valuesinline:
+      title: "chore: sync the Updatecli policy catalogue"
+      pipelineid: policies-catalogue
+      src:
+        url: https://github.com/updatecli/policies.git
+        branch: main
+      files:
+        - src: POLICIES.md
+          dst: skills/updatecli/references/policies-catalogue.md
+
+  # Keeps the policy pins of this compose file current (convention P2).
+  - name: Updatecli policies
+    id: updatecli
+    policy: ghcr.io/updatecli/policies/autodiscovery/updatecli:0.12.0@sha256:6b53297d62350862ce1205fc183539c985464b97678404f7da9c133a442b0576
+    valuesinline:
+      pipelineid: updatecli

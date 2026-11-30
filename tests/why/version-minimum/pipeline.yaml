@@ -1,0 +1,7 @@
+name: "test: version-minimum"
+version: "99.0.0"
+sources:
+  default:
+    kind: shell
+    spec:
+      command: echo 1.0.0

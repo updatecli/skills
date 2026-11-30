@@ -1,0 +1,7 @@
+name: "test: go-ignore-goversion"
+autodiscovery:
+  crawlers:
+    golang:
+      ignore:
+        - modules:
+            "github.com/pkg/errors": ""

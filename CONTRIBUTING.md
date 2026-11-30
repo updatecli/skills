@@ -17,7 +17,8 @@ AGENTS.md                # rules for AI agents changing this repository
 CLAUDE.md                # imports AGENTS.md for Claude Code
 .claude-plugin/          # Claude Code plugin and marketplace metadata
 scripts/
-└── check-portability.sh # checks the skill uses only the Agent Skills format
+├── check-portability.sh # checks the skill uses only the Agent Skills format
+└── test-why.sh          # runs the why fixtures
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
 ├── commands/            # one file per command: init.md, audit.md, why.md
@@ -29,6 +30,7 @@ skills/updatecli/
     ├── manifest-basics.md
     ├── policies-catalogue.md   # synced, do not edit
     └── schemas/                # synced, do not edit
+tests/why/               # one small repository per cause in commands/why.md
 updatecli-compose.yaml   # Updatecli running on this repository
 updatecli/               # its local pipelines and values
 ```
@@ -96,6 +98,14 @@ claude plugin validate /path/to/skills
 Run the commands against real repositories, ideally one that has no Updatecli setup and one that does, by asking "set up Updatecli in this repository" and "audit my Updatecli configuration". A change to how the skill is loaded or routed should be tried in at least two different agents.
 
 Check that `init` writes files that follow the conventions and pass `updatecli manifest validate`, and that `audit` cites the right ids. Mention in your pull request which repositories and agents you tried.
+
+If you change `commands/why.md`, run its fixtures. The script needs `updatecli`, `git` and network access, and must print `ok` for every fixture:
+
+```sh
+sh scripts/test-why.sh
+```
+
+A new cause in `why.md` comes with a fixture in `tests/why/`, whose outcome must not change when something new is released upstream; `tests/why/README.md` explains how.
 
 If you change `updatecli-compose.yaml` or `updatecli/`, dry run them:
 

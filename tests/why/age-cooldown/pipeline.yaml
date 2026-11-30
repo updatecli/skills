@@ -1,0 +1,7 @@
+name: "test: age-cooldown"
+autodiscovery:
+  crawlers:
+    golang:
+      onlygomodule: true
+      age:
+        minimum: "5200w"

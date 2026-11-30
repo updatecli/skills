@@ -1,0 +1,2 @@
+match found for the GO module "github.com/pkg/errors"
+nomatch GO module "github.com/davecgh/go-spew"

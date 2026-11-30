@@ -1,0 +1,4 @@
+name: "test: nothing-pinned"
+autodiscovery:
+  crawlers:
+    dockerfile: {}

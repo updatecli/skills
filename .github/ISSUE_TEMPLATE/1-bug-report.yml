@@ -16,6 +16,7 @@ body:
     options:
       - init
       - audit
+      - upgrade
       - why
       - Something else (add a pipeline, fix a failing one, explain a manifest)
   validations:

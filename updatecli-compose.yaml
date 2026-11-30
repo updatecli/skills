@@ -42,6 +42,20 @@ policies:
         - src: content/en/schema/latest/policy/metadata/config.json
           dst: skills/updatecli/references/schemas/policy-metadata.json
 
+  # Syncs references/deprecations.adoc from the website's deprecations page.
+  - name: Sync the Updatecli deprecations
+    id: deprecations
+    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    valuesinline:
+      title: "chore: sync the Updatecli deprecations"
+      pipelineid: deprecations
+      src:
+        url: https://github.com/updatecli/website.git
+        branch: master
+      files:
+        - src: content/en/docs/help/deprecations.adoc
+          dst: skills/updatecli/references/deprecations.adoc
+
   # Writes .github/workflows/updatecli*.yaml and keeps their Updatecli version
   # and action digests current. Do not add the updatecli/githubaction policy:
   # it edits the same files, and the two would revert each other.

@@ -8,7 +8,7 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 
 1. **Find where it is pinned.** Search the repository for the dependency and list each file and line that pins its version. If nothing pins it, say so and stop: there is nothing to update.
 
-2. **Find what covers it.** Do the coverage check of `commands/audit.md` for these files only: render the setup (`updatecli compose show`) and find the policy entry or local pipeline whose crawler or target reaches each file. Check the crawler's `rootdir`, `only` and `ignore`. If nothing covers a pin, that is the answer: propose the cover as the audit does for a coverage gap.
+2. **Find what covers it.** Do the coverage check of `commands/audit.md` for these files only: render the setup (`updatecli compose show`) and find the policy entry or local pipeline whose crawler or target reaches each file. Check the crawler's `rootdir`, `only` and `ignore`. If nothing covers a pin, that is the answer: propose the cover as the audit does for a coverage gap, and offer `add` to write it.
 
 3. **Dry run only that pipeline.** Narrow the run, and skip changelogs:
 

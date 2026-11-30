@@ -2,11 +2,11 @@
 
 Where repositories pin versions, and what keeps each one current. `audit` uses this to find versions nothing updates; `init` uses it to look beyond the autodiscovery crawlers.
 
-Published policies are listed by name; find their current version in `policies-catalogue.md` and prefer them over local pipelines (P3).
+Published policies are listed by name; find their current version in `references/policies-catalogue.md` and prefer them over local pipelines (P3).
 
 ## Covered by autodiscovery
 
-Every file in `autodiscovery.md` (go.mod, Dockerfiles, Helm charts, package.json, pyproject.toml, workflow `uses:` pins and so on) is covered by its crawler, through its `autodiscovery/<name>` policy. The Go version in the `go` directive of `go.mod` is covered by the golang crawler too.
+Every file in `references/autodiscovery.md` (go.mod, Dockerfiles, Helm charts, package.json, pyproject.toml, workflow `uses:` pins and so on) is covered by its crawler, through its `autodiscovery/<name>` policy. The Go version in the `go` directive of `go.mod` is covered by the golang crawler too.
 
 ## Covered by other published policies
 

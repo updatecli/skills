@@ -11,26 +11,32 @@ This is an early release, and the commands and conventions will still change.
 | `init` | Detects the ecosystems in a repository and writes an `updatecli-compose.yaml` built from published autodiscovery policies |
 | `audit` | Validates and dry runs existing manifests, then reports errors, stale pins, missing coverage and other findings |
 
+Ask for a command in plain words, such as "set up Updatecli in this repository" or "audit my Updatecli configuration". The agent loads the skill when a request is about Updatecli. Agents with slash commands also accept the shortcuts shown below.
+
 ## Install
 
-### As a Claude Code plugin
+The skill follows the open [Agent Skills](https://agentskills.io/specification) format and uses nothing specific to one agent, so any agent that supports the format can load it. It is the `skills/updatecli` folder of this repository.
+
+### Any agent
+
+Copy or link `skills/updatecli` into the folder where your agent looks for skills, keeping the folder name `updatecli`. Check your agent's documentation for that folder.
+
+### Claude Code
+
+As a plugin, which also brings updates:
 
 ```
 /plugin marketplace add updatecli/skills
 /plugin install updatecli@updatecli
 ```
 
-Plugin skills are namespaced, so the command is `/updatecli:updatecli init` or `/updatecli:updatecli audit`. Claude also picks the skill up on its own when you ask about Updatecli.
+Plugin skills are namespaced, so the shortcuts are `/updatecli:updatecli init` and `/updatecli:updatecli audit`.
 
-### As a standalone skill
-
-Copy `skills/updatecli` into `~/.claude/skills/updatecli` (for you) or `.claude/skills/updatecli` (for one repository). The command is then `/updatecli init` or `/updatecli audit`.
-
-The skill follows the open Agent Skills format, so other agents that read `SKILL.md` can use the same folder.
+Or as a standalone skill: copy `skills/updatecli` into `~/.claude/skills/updatecli` (for you) or `.claude/skills/updatecli` (for one repository). The shortcuts are then `/updatecli init` and `/updatecli audit`.
 
 ## Requirements
 
-You need the `updatecli` CLI on your `PATH`. The skill uses it to validate and dry run everything it writes, and runs `apply` only when you ask.
+You need a shell, `jq` and the `updatecli` CLI (latest release) on your `PATH`. The skill uses `updatecli` to validate and dry run everything it writes, and runs `apply` only when you ask.
 
 ## Layout
 

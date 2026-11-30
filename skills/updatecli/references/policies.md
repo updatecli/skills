@@ -5,7 +5,7 @@ Policies are Updatecli manifests packaged as OCI artifacts. The official ones li
 ## Choosing one
 
 - **Published policies are the default (P3).** They are maintained upstream, so the repository only has to keep a pinned reference up to date, and Updatecli does that itself. Write pipelines by hand only if the user prefers to maintain everything themselves, or for what no policy covers.
-- **`policies-catalogue.md` lists every published policy** with a recent version. It is a copy of https://github.com/updatecli/policies/blob/main/POLICIES.md, which an Updatecli pipeline in the [updatecli/skills](https://github.com/updatecli/skills) repository keeps in sync. Use it to find which policy fits; always resolve the version and digest to pin from the registry, since the catalogue may lag behind.
+- **`references/policies-catalogue.md` lists every published policy** with a recent version. It is a copy of https://github.com/updatecli/policies/blob/main/POLICIES.md, which an Updatecli pipeline in the [updatecli/skills](https://github.com/updatecli/skills) repository keeps in sync. Use it to find which policy fits; always resolve the version and digest to pin from the registry, since the catalogue may lag behind.
 - **Prefer the `autodiscovery/<name>` policies** over the older `<name>/autodiscovery` ones that cover the same ground: `autodiscovery/golang` over `golang/autodiscovery`, `autodiscovery/npm` over `npm/autodiscovery`, `autodiscovery/rancher/fleet` over `rancher/fleet/autodiscovery`, `autodiscovery/updatecli` over `updatecli/autodiscovery`. The `autodiscovery/*` family is the maintained one.
 
 ## Using one
@@ -48,7 +48,7 @@ Keep pins fresh by adding the `autodiscovery/updatecli` policy pointed at the re
 
 ## SCM values
 
-Policies expect an `scm` block. Keep it in `updatecli/values.d/scm.yaml` as convention S1 in `conventions.md` describes, and list that file in the top level `values` of each compose file, included ones too (F7, F8); local pipelines read the same file. Short form:
+Policies expect an `scm` block. Keep it in `updatecli/values.d/scm.yaml` as convention S1 in `references/conventions.md` describes, and list that file in the top level `values` of each compose file, included ones too (F7, F8); local pipelines read the same file. Short form:
 
 ```yaml
 scm:

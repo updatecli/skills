@@ -1,4 +1,4 @@
-# /updatecli init
+# init
 
 Set up Updatecli for a repository that has none yet, so its dependencies stay up to date.
 
@@ -9,7 +9,7 @@ A minimal `updatecli-compose.yaml` at the repository root, built from published 
 ## Steps
 
 1. **Check the starting point.**
-   - If `updatecli-compose.yaml`, `updatecli.yaml` or `updatecli/updatecli.d/` already exists, stop and suggest `/updatecli audit` instead. Init never overwrites.
+   - If `updatecli-compose.yaml`, `updatecli.yaml` or `updatecli/updatecli.d/` already exists, stop and suggest the `audit` command instead. Init never overwrites.
    - Run `updatecli version`. If the CLI is missing, tell the user how to install it (https://www.updatecli.io/docs/prologue/installation/) and continue writing files; skip the validation steps and say so.
 
 2. **Detect ecosystems.** Look for the files each autodiscovery crawler reads. See `references/autodiscovery.md` for the full map, and `references/update-scenarios.md` for versions pinned elsewhere, such as toolchain files and CI workflow inputs, which other published policies or local pipelines cover. Typical signals: `go.mod`, `Dockerfile*`, `docker-compose*.yaml`, `Chart.yaml`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `*.tf`, `.github/workflows/*.yml`, `.pre-commit-config.yaml`.

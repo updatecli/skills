@@ -193,7 +193,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
 ### P1. Policies are pinned by tag and digest
 
-- **Rule:** reference a published policy as `<name>:<version>@sha256:<digest>`. See `policies.md` for how to resolve the digest.
+- **Rule:** reference a published policy as `<name>:<version>@sha256:<digest>`. See `references/policies.md` for how to resolve the digest.
 - **Why:** the tag tells humans which version runs; the digest guarantees it, since a tag can be republished.
 - **Check:** every `policy:` value has both a tag and an `@sha256:` digest.
 - **Audit severity:** warning.
@@ -221,7 +221,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
 ### P3. Prefer published policies, from the `autodiscovery/*` family
 
-- **Rule:** cover an ecosystem with a published policy from `policies-catalogue.md` rather than a hand written pipeline, unless the user prefers to maintain their own. Where both exist, prefer `autodiscovery/<name>` over the older `<name>/autodiscovery`.
+- **Rule:** cover an ecosystem with a published policy from `references/policies-catalogue.md` rather than a hand written pipeline, unless the user prefers to maintain their own. Where both exist, prefer `autodiscovery/<name>` over the older `<name>/autodiscovery`.
 - **Why:** published policies are maintained upstream, which leaves the repository only a pinned reference to keep current (P2). The `autodiscovery/*` family is the maintained one.
 - **Check:** each ecosystem detected in the repository is covered by a published policy, or by local pipelines on purpose; no older `<name>/autodiscovery` policy is used where an `autodiscovery/<name>` one exists.
 - **Audit severity:** info. Hand written pipelines kept on purpose are never a defect.
@@ -280,7 +280,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
   When several pipelines in one `updatecli.d` share this block, move `scms` and `actions` to a partial such as `_scm.yaml` in that directory.
 - **Why:** the published policies read exactly these keys. With one file, local pipelines and upstream policies are configured the same way, and moving to a fork, another branch or another provider means editing one file. With `enabled: false` (or no values file at all) the same pipelines run locally without any SCM, which makes them easy to try.
-- **Check:** if any policy or pipeline uses an SCM, `updatecli/values.d/scm.yaml` exists, is listed in the compose `values`, and has `scm` as its only top level key. Every key under `scm` is one of the keys above or a field of the `spec` for `scm.kind` (see `schemas/manifest.json`, queried as in `manifest-basics.md`). No local manifest hard codes an owner, repository or branch that belongs in this file. Render with `enabled: false` and with the real file (`updatecli manifest show --disable-prepare -c <dir> -v updatecli/values.d/scm.yaml`) to check both paths.
+- **Check:** if any policy or pipeline uses an SCM, `updatecli/values.d/scm.yaml` exists, is listed in the compose `values`, and has `scm` as its only top level key. Every key under `scm` is one of the keys above or a field of the `spec` for `scm.kind` (see `references/schemas/manifest.json`, queried as in `references/manifest-basics.md`). No local manifest hard codes an owner, repository or branch that belongs in this file. Render with `enabled: false` and with the real file (`updatecli manifest show --disable-prepare -c <dir> -v updatecli/values.d/scm.yaml`) to check both paths.
 - **Audit severity:** warning; error for a literal `token`.
 
 ### S2. Tokens come from the provider's own environment variables when it has them
@@ -327,7 +327,7 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
 
 ### C1. GitHub workflows come from the scaffold policy, when that loses nothing
 
-- **Rule:** on GitHub, install and maintain the Updatecli workflows with the `updatecli/githubaction/scaffold` policy (see `policies-catalogue.md`), but only when doing so is not a regression. It writes `updatecli.yaml` (`compose apply` on release, schedule and manual runs), `updatecli_test.yaml` (`compose diff` on pull requests) and `updatecli_update.yaml` (refreshes existing pull requests) in `gha.workflow_dir`, and keeps their action digests and Updatecli version current.
+- **Rule:** on GitHub, install and maintain the Updatecli workflows with the `updatecli/githubaction/scaffold` policy (see `references/policies-catalogue.md`), but only when doing so is not a regression. It writes `updatecli.yaml` (`compose apply` on release, schedule and manual runs), `updatecli_test.yaml` (`compose diff` on pull requests) and `updatecli_update.yaml` (refreshes existing pull requests) in `gha.workflow_dir`, and keeps their action digests and Updatecli version current.
   - **No Updatecli workflow yet:** offer the scaffold. Set `gha.auth: token` unless the repository already has the `UPDATECLIBOT_APP_*` secrets: the default, `app`, fails until they exist. Enable `gha.golang` or `gha.npm` when the crawlers need those toolchains, and add the `--labels=monitor:active` matrix leg to `gha.update.matrix` when pipelines use L1. If the repository needs something the scaffold cannot set up, such as `uv` for a Python uv project (A2), a registry login, a self-hosted runner or extra environment variables, write the workflow by hand instead, or point `template_path` at a customised copy of the template.
   - **Updatecli workflows already exist** (any workflow running `updatecli` or using `updatecli/updatecli-action`): adopt the scaffold only if every trigger, schedule, credential, setup step, environment variable, runner and `updatecli` argument they use can be expressed with the scaffold's values. Otherwise keep them, and keep their versions current with the `updatecli/githubaction` policy instead. When adopting, remove or rename the existing workflows in the same change, since the scaffold writes fixed file names and two copies would both run, and tell the user what changes, such as the schedule.
 - **Why:** the scaffold rewrites its files in full on every run, so anything its values cannot express is lost on the first run and again on every run after. That is fine for a repository starting from nothing, and a silent regression for one whose workflows were tuned on purpose. The templates install only Go and Node, run on `ubuntu-latest`, and use fixed triggers.

@@ -8,28 +8,30 @@ The schemas of the latest Updatecli release, the only version the skill supports
 
 | Describes | Local copy | Endpoint |
 |-----------|------------|----------|
-| Compose files (`updatecli-compose.yaml`) | `schemas/compose.json` | https://www.updatecli.io/schema/latest/compose/config.json |
-| Pipeline manifests, including those inside policies | `schemas/manifest.json` | https://www.updatecli.io/schema/latest/policy/manifest/config.json |
-| Policy metadata (`Policy.yaml`) | `schemas/policy-metadata.json` | https://www.updatecli.io/schema/latest/policy/metadata/config.json |
+| Compose files (`updatecli-compose.yaml`) | `references/schemas/compose.json` | https://www.updatecli.io/schema/latest/compose/config.json |
+| Pipeline manifests, including those inside policies | `references/schemas/manifest.json` | https://www.updatecli.io/schema/latest/policy/manifest/config.json |
+| Policy metadata (`Policy.yaml`) | `references/schemas/policy-metadata.json` | https://www.updatecli.io/schema/latest/policy/metadata/config.json |
 
-Local paths are relative to this `references` folder.
+Like every path in the skill, local paths are relative to the skill's directory (see `SKILL.md`).
 
 - **Use the local copy by default.** It works offline and costs no network round trip.
 - **Query the endpoint when you need the newest schema.** Do this when a field or kind is missing from the local copy, or when `updatecli version` reports a release newer than the local copy may describe. The copy can lag a release by up to one sync. Use the same `jq` filter, reading from `curl -sSL <endpoint> | jq '<filter>'`.
 
-`manifest.json` is about 4 MB: never read it whole, and never fetch the endpoint into the conversation. Query it with `jq`. Each resource kind is one entry of a `oneOf` list, selected by its `kind` enum:
+`manifest.json` is about 4 MB: never read it whole, and never fetch the endpoint into the conversation. Query it with `jq`. Each resource kind is one entry of a `oneOf` list, selected by its `kind` enum. Set `SCHEMA` to the absolute path of the local copy first:
 
 ```sh
+SCHEMA=<skill directory>/references/schemas/manifest.json
+
 # Fields of one source kind (use conditions, targets or scms the same way)
 jq '.properties.sources.additionalProperties.oneOf[]
     | select(.properties.kind.enum == ["githubrelease"])
-    | .properties.spec' manifest.json
+    | .properties.spec' "$SCHEMA"
 
 # Every source kind
-jq -r '.properties.sources.additionalProperties.oneOf[].properties.kind.enum[]' manifest.json
+jq -r '.properties.sources.additionalProperties.oneOf[].properties.kind.enum[]' "$SCHEMA"
 
 # Autodiscovery crawlers
-jq '.properties.autodiscovery.properties.crawlers.properties | keys' manifest.json
+jq '.properties.autodiscovery.properties.crawlers.properties | keys' "$SCHEMA"
 ```
 
 If `updatecli version` reports an older release than the schemas describe, tell the user to upgrade before relying on newer fields; `updatecli jsonschema` exports the schema of the installed version when they cannot.
@@ -77,7 +79,7 @@ targets:
 - **sources** fetch a value, **conditions** decide whether the targets may run, and **targets** write the value and report a change.
 - Stages refer to each other by id: `sourceid`, `scmid`, `dependson`. Every id referenced must exist.
 - `versionfilter` picks one version from many. Kinds: `latest`, `semver`, `regex`, `regex/semver`, `time`, `regex/time`, `lex`, `pep440`. Use a full versionfilter for version selection rather than ad hoc patterns.
-- `labels` (top level) tags a pipeline for filtering with `--labels key:value`; see the Labels area of `conventions.md` for the shared vocabulary.
+- `labels` (top level) tags a pipeline for filtering with `--labels key:value`; see the Labels area of `references/conventions.md` for the shared vocabulary.
 - Templating uses Go templates with Sprig, plus `requiredEnv`. Values come from `--values` files or compose `values`/`valuesinline`.
 
 ## Compose

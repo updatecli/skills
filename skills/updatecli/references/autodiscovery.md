@@ -29,7 +29,7 @@ This file maps files in a repository to crawlers. To find the published policy f
 | updatecli | `updatecli-compose.yaml` |
 | woodpecker | `.woodpecker.yaml` |
 
-This table reflects Updatecli v0.125.0. When in doubt, the JSON schema from `updatecli jsonschema` lists the crawlers the installed version knows.
+This table reflects Updatecli v0.125.0. When in doubt, `schemas/manifest.json` lists the crawlers the latest release knows (see `manifest-basics.md`).
 
 ## Rules
 

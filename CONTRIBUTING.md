@@ -20,7 +20,7 @@ scripts/
 └── check-portability.sh # checks the skill uses only the Agent Skills format
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
-├── commands/            # one file per command: init.md, audit.md
+├── commands/            # one file per command: init.md, audit.md, why.md
 └── references/          # loaded on demand by the commands
     ├── conventions.md   # the conventions init applies and audit checks
     ├── update-scenarios.md

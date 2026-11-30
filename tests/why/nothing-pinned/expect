@@ -1,0 +1,2 @@
+match image "scratch" matching rule "scratch"
+match Total manifest detected: 0

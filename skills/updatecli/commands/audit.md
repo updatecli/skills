@@ -4,7 +4,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
 ## Steps
 
-1. **Inventory.** Find every Updatecli entry point: `updatecli-compose.yaml` (and any `include`d compose files), `updatecli.yaml`, `updatecli.d/`, `updatecli/updatecli.d/`, values files, and CI jobs that call `updatecli` or `updatecli/updatecli-action`.
+1. **Inventory.** Find every Updatecli entry point: `updatecli-compose.yaml` (and any `include`d compose files), `updatecli.yaml`, `updatecli.d/`, `updatecli/updatecli.d/`, values files, and CI jobs that call `updatecli` or `updatecli/updatecli-action`. Skip test data that the repository documents as fixtures and that no compose file or CI job runs, such as a `tests/` folder of sample repositories.
 
 2. **Validate.** Run `updatecli manifest validate` on the manifests, and `updatecli compose show` (or `updatecli manifest show -c <path>`) to confirm they render. Rendering errors come first in the report.
 

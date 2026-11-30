@@ -1,0 +1,4 @@
+name: "test: cargo-private-registry"
+autodiscovery:
+  crawlers:
+    cargo: {}

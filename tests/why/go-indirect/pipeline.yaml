@@ -1,0 +1,5 @@
+name: "test: go-indirect"
+autodiscovery:
+  crawlers:
+    golang:
+      onlygomodule: true

@@ -14,6 +14,12 @@ sh scripts/check-portability.sh
 
 <!-- Then ask an agent with this skill installed to "set up Updatecli in this repository" (init) or "audit my Updatecli configuration" (audit) -->
 
+If you changed `commands/why.md`:
+
+```shell
+sh scripts/test-why.sh
+```
+
 If you changed `updatecli-compose.yaml` or `updatecli/`:
 
 ```shell

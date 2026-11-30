@@ -1,0 +1,2 @@
+match Ignoring module "github.com/pkg/errors" from file "vendor/tool/go.mod", as matching ignore rule\(s\)
+match Total manifest detected: 0

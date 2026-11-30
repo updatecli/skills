@@ -1,0 +1,8 @@
+name: "test: frozen-filter"
+autodiscovery:
+  crawlers:
+    golang:
+      onlygomodule: true
+      versionfilter:
+        kind: semver
+        pattern: "0.8.0"

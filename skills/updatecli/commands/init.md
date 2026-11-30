@@ -1,0 +1,76 @@
+# /updatecli init
+
+Set up Updatecli for a repository that has none yet, so its dependencies stay up to date.
+
+## Goal
+
+A minimal `updatecli-compose.yaml` at the repository root, built from published policies, that passes validation and shows a sensible `diff`. Write pipelines by hand only for what no policy covers.
+
+## Steps
+
+1. **Check the starting point.**
+   - If `updatecli-compose.yaml`, `updatecli.yaml` or `updatecli/updatecli.d/` already exists, stop and suggest `/updatecli audit` instead. Init never overwrites.
+   - Run `updatecli version`. If the CLI is missing, tell the user how to install it (https://www.updatecli.io/docs/prologue/installation/) and continue writing files; skip the validation steps and say so.
+
+2. **Detect ecosystems.** Look for the files each autodiscovery crawler reads. See `references/autodiscovery.md` for the full map, and `references/update-scenarios.md` for versions pinned elsewhere, such as toolchain files and CI workflow inputs, which other published policies or local pipelines cover. Typical signals: `go.mod`, `Dockerfile*`, `docker-compose*.yaml`, `Chart.yaml`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `*.tf`, `.github/workflows/*.yml`, `.pre-commit-config.yaml`.
+
+3. **Ask only what you cannot infer.** Usually two things:
+   - Where updates should land: pull requests on GitHub, GitLab, Gitea, Bitbucket or Stash, or local changes only. Infer the kind and the owner/repository from `git remote get-url origin` and confirm.
+   - Which ecosystems to include, if detection found many. Default to all detected.
+
+   Tell the user you plan to use published policies, because they are maintained upstream and keep the repository's maintenance down to a pinned reference. If they would rather maintain every pipeline themselves, write equivalent pipelines in `updatecli/updatecli.d/` instead of policy entries, and skip step 4.
+
+4. **Pick policies.** For each ecosystem, find the matching policy in `references/policies-catalogue.md`, preferring the `autodiscovery/<name>` family over the older `<name>/autodiscovery` names (see `references/policies.md`). Also look there for non autodiscovery policies that fit the repository, such as `updatecli/githubaction` when it has a workflow running Updatecli. Resolve the latest version and its digest (see `references/policies.md`) and pin both: `ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0@sha256:…`. If you cannot resolve a digest, pin the tag and tell the user the digest is missing.
+
+5. **Write the files.** Lay them out as `references/conventions.md` requires, so IDEs pick up the Updatecli JSON schemas without setup.
+   - `updatecli-compose.yaml` at the repository root (F3), starting with the shared values and the `local` policy entry (F4), then one policy entry per ecosystem, pinned by tag and digest (P1), each with an `id` and an identical `valuesinline.pipelineid` (N1). Add the `autodiscovery/updatecli` policy so the compose file keeps its own pins current (P2).
+   - `updatecli/updatecli.d/.gitkeep`, so the local pipeline directory exists in every clone (F4).
+   - `updatecli/values.d/scm.yaml` (F2, S1) with the shared `scm` block, referenced from the compose `values` list. Fill `kind`, `owner`, `repository` and `branch` from the git remote. Leave tokens out where the provider reads them from the environment (S2), and tell the user which variable to export (for GitHub, `UPDATECLI_GITHUB_TOKEN`, or nothing in GitHub Actions); set `env_token` only for GitLab, Bitbucket or Stash. Hand written pipelines read the same values (S1), never hard coded ones.
+   - Scope each policy with `valuesinline.spec` only when the repository needs it (monorepo subfolders, ignored paths).
+   - For ecosystems whose versions follow semver, add patch, minor and major `tracks` under `valuesinline.spec` (A1), and tell the user in one line what they get. For Python, do so only for uv projects (A2).
+   - For Go, npm, Maven and Python, add a second entry for security updates with `vulnerability.minseverity: "high"` (A3). Suggest `monitor: "active"` on it (L1).
+   - Label pipelines that follow one of the user's own releases with `release: "<name>"` (L2), asking for the name if it is not obvious.
+   - Hand written pipelines, if any, go to `updatecli/updatecli.d/<pipelineid>.yaml` (F1, F5, F6), one per file, named in conventional commit form (N2), with a `version` when they use recent settings (M2), where the `local` policy entry picks them up. Pipelines that must change together land in one pull request (N3).
+   - If the root compose file would hold more than about ten entries, split it by ecosystem under `updatecli-compose.d/` (F7), and add the second `autodiscovery/updatecli` entry for the included files (P2).
+   - Keep every `.yaml` file valid YAML before templating (M1): quoted `{{ }}` values and comment-hidden control statements, a `.tpl` file only as a last resort.
+
+   Example shape:
+
+   ```yaml
+   name: Dependency updates
+   values:
+     - updatecli/values.d/scm.yaml
+   policies:
+     - name: Local pipelines
+       id: local
+       config:
+         - updatecli/updatecli.d/
+     - name: Go modules
+       id: golang
+       policy: ghcr.io/updatecli/policies/autodiscovery/golang:<version>@sha256:<digest>
+       valuesinline:
+         pipelineid: golang
+     - name: Dockerfiles
+       id: dockerfile
+       policy: ghcr.io/updatecli/policies/autodiscovery/dockerfile:<version>@sha256:<digest>
+       valuesinline:
+         pipelineid: dockerfile
+     - name: Updatecli policies
+       id: updatecli
+       policy: ghcr.io/updatecli/policies/autodiscovery/updatecli:<version>@sha256:<digest>
+       valuesinline:
+         pipelineid: updatecli
+   ```
+
+6. **Verify.** Run, in order, and fix what fails:
+   - `updatecli manifest validate --disable-templating -c <file>` on each `.yaml` manifest you wrote (M1)
+   - `updatecli compose show` to see the pipelines the policies expand to
+   - `updatecli compose diff` to see what would change
+
+   `diff` needs network access and, for SCM backed runs, a token in the environment. If it fails only on authentication, report that and do not keep retrying.
+
+7. **Offer automation.** On GitHub, follow C1. With no Updatecli workflow yet, offer the `updatecli/githubaction/scaffold` policy, configured for the repository (`gha.auth: token` unless the app secrets exist, toolchains the crawlers need), and read its watch points to the user first. If the repository needs something the scaffold cannot install, such as `uv` for a Python uv project, say so and offer a hand written workflow instead. If Updatecli workflows already exist, keep them unless the scaffold can reproduce them exactly, and add the `updatecli/githubaction` policy to keep their versions current. Add anything only if the user agrees. On other platforms, suggest a scheduled job running `updatecli compose apply`.
+
+## Report
+
+End with: files written, policies and versions pinned, what `diff` would change, and anything you could not verify.

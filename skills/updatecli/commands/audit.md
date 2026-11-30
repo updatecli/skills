@@ -1,0 +1,81 @@
+# /updatecli audit
+
+Review the Updatecli setup of a repository and report what is wrong, stale or missing. Audit reads and reports; it changes nothing unless the user then asks for fixes.
+
+## Steps
+
+1. **Inventory.** Find every Updatecli entry point: `updatecli-compose.yaml` (and any `include`d compose files), `updatecli.yaml`, `updatecli.d/`, `updatecli/updatecli.d/`, values files, and CI jobs that call `updatecli` or `updatecli/updatecli-action`.
+
+2. **Validate.** Run `updatecli manifest validate` on the manifests, and `updatecli compose show` (or `updatecli manifest show -c <path>`) to confirm they render. Rendering errors come first in the report.
+
+3. **Dry run.** Run `updatecli compose diff` (or `updatecli pipeline diff -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects.
+
+4. **Check each finding below.** Read the manifests themselves; do not rely only on CLI output.
+
+   **Correctness**
+   - A target with no source it can read a value from, or a `sourceid` pointing at an unknown id.
+   - `scmid` or `actions` referring to ids that are not defined.
+   - Literal tokens or secrets in a manifest (error). See also S2 for tokens that should not be in the manifest at all.
+   - Conditions that can never pass, or that duplicate what the target already checks.
+
+   **Coverage: update scenarios nothing handles**
+   Find every place the repository pins a version, and check that a published policy or a local pipeline keeps it current.
+   1. List the pins: files the crawlers read (`references/autodiscovery.md`) and the other places in `references/update-scenarios.md` (toolchain files, versions in CI workflows, Dockerfile `ARG`s, Makefiles, install scripts, documentation, deployed versions of the user's own applications).
+   2. List what is covered: the rendered pipelines (`updatecli compose show`), with each crawler's `rootdir`, `only` and `ignore`, and the files each target writes.
+   3. A gap is a pin from step 1 that nothing in step 2 updates. A pin excluded on purpose (an `ignore` rule, or a comment saying so) is not a gap: mention it only if the reason is unclear.
+   4. For each gap, propose the cover: the published policy from `references/update-scenarios.md` or `references/policies-catalogue.md` when one exists (P3), otherwise a local pipeline in `updatecli/updatecli.d/` (F1), naming its source. Group gaps of the same kind, such as all workflow tool versions, rather than listing each line.
+
+   Severity: warning when a whole ecosystem a crawler supports has no coverage; info for individual pins. Missing `tracks` or security update entries are not gaps here (A1 to A3 apply to new configuration only).
+   - Hand written pipelines that a published policy (see `references/policies-catalogue.md`) already covers: suggest replacing them, as info, and say what would be lost (custom filters, grouping). Some teams maintain their own pipelines on purpose; never report this as a defect.
+
+   **Freshness and pinning**
+   - Policies pinned by tag only, without a digest, or not pinned at all (P1).
+   - Policies or the `updatecli/updatecli-action` version behind the latest release.
+   - Policies that nothing keeps current: a repository using policies should also run the `autodiscovery/updatecli` policy on its own compose file and on every compose file it includes (P2, F7).
+   - Policies from the older `<name>/autodiscovery` family where an `autodiscovery/<name>` one exists (P3).
+
+   **Version selection**
+   - `versionfilter` kinds that do not match the version scheme of the source (for example `semver` on a date based tag).
+   - Pinning patterns that silently stop updates, such as a `pattern` frozen to one exact version.
+   - Age or cooldown settings: when they hold back every version, the pipeline skips; that is expected, not a failure.
+
+   **Conventions**
+   - Check every convention in `references/conventions.md` that has an audit severity, and use that severity. Cite the convention id in the finding. Skip the "New autodiscovery configurations" area (A1 to A3), which applies to new configuration only, unless the user asked about them.
+
+   **Labels**
+   - Apply L1 and L2. Point out pipelines that track the user's own releases without a `release` label, and `monitor` values other than `active`.
+
+   **Hygiene**
+   - Duplicate pipelines updating the same file.
+   - Hand written pipelines that read the same source, or update versions that must match, in separate pull requests: suggest one pipeline with several targets, or a shared `pipelineid` (N3).
+   - Missing `name` on pipelines, which gives unreadable pull request titles (N2).
+   - Labels missing where the compose file filters by `--labels`.
+
+## Report
+
+Use this structure:
+
+```
+# Updatecli audit: <repository>
+
+## Summary
+<one paragraph: overall state, number of findings by severity>
+
+## Findings
+| Severity | File:line | Finding | Suggested fix |
+|----------|-----------|---------|---------------|
+
+## Coverage gaps
+| Severity | Version pinned in | Nothing updates it today | Suggested cover |
+|----------|-------------------|--------------------------|-----------------|
+
+## Pending updates
+<what diff would change today>
+
+## Not checked
+<anything skipped, for example diff without a token>
+```
+
+Severity: **error** (broken or unsafe), **warning** (works but will rot or mislead), **info** (improvement).
+
+After the report, offer to fix the findings. Fix only what the user picks, then re-run validate and diff.

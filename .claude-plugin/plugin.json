@@ -1,0 +1,10 @@
+{
+  "name": "updatecli",
+  "version": "0.1.0",
+  "description": "Create, review and maintain Updatecli manifests that keep project dependencies up to date.",
+  "author": { "name": "Updatecli Project" },
+  "homepage": "https://www.updatecli.io",
+  "repository": "https://github.com/updatecli/skills",
+  "license": "Apache-2.0",
+  "keywords": ["updatecli", "dependencies", "automation"]
+}

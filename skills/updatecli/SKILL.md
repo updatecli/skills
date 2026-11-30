@@ -1,0 +1,48 @@
+---
+name: updatecli
+description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more). Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
+argument-hint: "[init|audit] [path]"
+---
+
+# Updatecli
+
+Help the user set up and keep healthy the Updatecli configuration of a repository.
+
+## Route the request
+
+Arguments: `$ARGUMENTS`
+
+Read the first word of the arguments and load the matching file before doing anything else:
+
+| Command | File | Purpose |
+|---------|------|---------|
+| `init` | `${CLAUDE_SKILL_DIR}/commands/init.md` | Bootstrap Updatecli in a repository that has none |
+| `audit` | `${CLAUDE_SKILL_DIR}/commands/audit.md` | Review existing manifests and report findings |
+
+Any remaining words are a path to work on (default: the repository root).
+
+With no arguments, or when the skill was triggered by a plain request: if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. For other requests (adding one pipeline, fixing a failing one, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
+
+## References
+
+Load only what the task needs:
+
+- `${CLAUDE_SKILL_DIR}/references/manifest-basics.md`: pipeline structure, compose files, and the CLI commands to use.
+- `${CLAUDE_SKILL_DIR}/references/autodiscovery.md`: which crawler covers which files.
+- `${CLAUDE_SKILL_DIR}/references/update-scenarios.md`: other places versions are pinned, and the policy or local pipeline that covers each.
+- `${CLAUDE_SKILL_DIR}/references/policies.md`: choosing, configuring and pinning published policies.
+- `${CLAUDE_SKILL_DIR}/references/policies-catalogue.md`: every published policy with a recent version. A synced copy of the upstream catalogue; never edit it by hand.
+- `${CLAUDE_SKILL_DIR}/references/conventions.md`: where each kind of file goes, and why. Read it before writing or moving any Updatecli file.
+
+## Shared rules
+
+These hold for every command. Each comes with its reason so you can apply it sensibly to cases not listed.
+
+- **The installed CLI is the source of truth.** Updatecli evolves quickly and these notes may lag. Check with `updatecli version`, validate with `updatecli manifest validate`, and when unsure of a field, read `updatecli jsonschema` output rather than guessing.
+- **Prefer published policies over hand written pipelines.** They are maintained upstream and keep working as dependencies are added, which leaves the repository only a pinned reference to maintain. Write a pipeline by hand when the user prefers to maintain everything themselves, or for what no policy covers, and say why (P3).
+- **Dry run before proposing.** Run `diff` (never `apply`) to show what a manifest would change. `apply` commits, pushes and opens pull requests; run it only when the user explicitly asks.
+- **Pin policies by tag and digest (P1).** A tag can be republished; the digest guarantees what runs.
+- **No secrets in files.** Tokens come from the environment: the provider's own variables where it has them (GitHub, Gitea, Azure DevOps), `env_token` otherwise. See S2 in `references/conventions.md`. If you find a literal token, flag it as an error.
+- **Do not invent ids.** Every `scmid`, `sourceid` and action id must refer to something defined in the same manifest or provided by the policy. Never assume a crawler knows an id you did not define.
+- **Skipped is not failed.** A pipeline whose version filter or age cooldown holds back every candidate version skips; report it as expected behaviour.
+- **Keep changes reviewable.** Small files, stable `id` and `pipelineid` values, and clear `name` fields: they become pull request titles and branch names.

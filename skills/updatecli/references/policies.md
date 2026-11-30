@@ -1,0 +1,55 @@
+# Published policies
+
+Policies are Updatecli manifests packaged as OCI artifacts. The official ones live at `ghcr.io/updatecli/policies/...`, with source at https://github.com/updatecli/policies.
+
+## Choosing one
+
+- **Published policies are the default (P3).** They are maintained upstream, so the repository only has to keep a pinned reference up to date, and Updatecli does that itself. Write pipelines by hand only if the user prefers to maintain everything themselves, or for what no policy covers.
+- **`policies-catalogue.md` lists every published policy** with a recent version. It is a copy of https://github.com/updatecli/policies/blob/main/POLICIES.md, which an Updatecli pipeline in the [updatecli/skills](https://github.com/updatecli/skills) repository keeps in sync. Use it to find which policy fits; always resolve the version and digest to pin from the registry, since the catalogue may lag behind.
+- **Prefer the `autodiscovery/<name>` policies** over the older `<name>/autodiscovery` ones that cover the same ground: `autodiscovery/golang` over `golang/autodiscovery`, `autodiscovery/npm` over `npm/autodiscovery`, `autodiscovery/rancher/fleet` over `rancher/fleet/autodiscovery`, `autodiscovery/updatecli` over `updatecli/autodiscovery`. The `autodiscovery/*` family is the maintained one.
+
+## Using one
+
+```yaml
+policies:
+  - name: Go modules
+    id: golang
+    policy: ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0@sha256:<digest>
+    values:
+      - updatecli/values.d/scm.yaml
+    valuesinline:
+      pipelineid: golang
+      groupby: all
+```
+
+- `id` must be stable: it is how `--only-policy-ids` and `--ignored-policy-ids` select policies. Set `valuesinline.pipelineid` to the same kebab-case value (N1).
+- Each policy has a `values.yaml` documenting what it accepts. Read it before writing `valuesinline`; read it with `updatecli manifest show <policy-ref>` or from the policy's source folder.
+
+## Pinning (P1)
+
+Pin the tag *and* the digest: the tag for humans, the digest so a republished tag cannot change what runs. Ways to find the digest of a tag:
+
+- `crane digest ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0`
+- `oras resolve ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0`
+- `docker buildx imagetools inspect …` and read the `Digest` line
+
+The catalogue gives a recent version; the registry has the latest. `crane ls ghcr.io/updatecli/policies/autodiscovery/golang` lists the published tags.
+
+Keep pins fresh by adding the `autodiscovery/updatecli` policy pointed at the repository's own `updatecli-compose.yaml`: Updatecli then bumps its own policies (P2).
+
+## SCM values
+
+Policies expect an `scm` block. Keep it in `updatecli/values.d/scm.yaml` as convention S1 in `conventions.md` describes; local pipelines read the same file. Short form:
+
+```yaml
+scm:
+  enabled: true
+  kind: github        # github, gitlab, gitea, bitbucket, stash
+  owner: <owner>
+  repository: <repository>
+  branch: main
+  user: <commit author name>
+  email: <commit author email>
+```
+
+No token here: GitHub, Gitea and Azure DevOps read it from the environment (S2). Add `env_token` only for GitLab, Bitbucket or Stash. Published policies default `env_token` to `GITHUB_TOKEN`, which matches the GitHub fallback, so leaving it unset is safe.

@@ -1,0 +1,14 @@
+{
+  "name": "updatecli",
+  "owner": {
+    "name": "Updatecli Project"
+  },
+  "description": "Agent skills for Updatecli, the declarative dependency update tool.",
+  "plugins": [
+    {
+      "name": "updatecli",
+      "source": "./",
+      "description": "Create, review and maintain Updatecli manifests that keep project dependencies up to date."
+    }
+  ]
+}

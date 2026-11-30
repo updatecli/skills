@@ -1,6 +1,6 @@
 ---
 name: updatecli
-description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more). Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
+description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more), and explain why a dependency is not being updated. Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
 license: Apache-2.0
 compatibility: Needs a shell, the updatecli CLI (latest release) and jq. Network access for dry runs, policy digests and the newest schemas.
 metadata:
@@ -15,7 +15,7 @@ Every path in this skill, such as `commands/init.md` or `references/schemas/mani
 
 ## Route the request
 
-The command is `init` or `audit`, optionally followed by a path. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
+The command is `init` or `audit`, optionally followed by a path, or `why` followed by a dependency. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
 
 Load the matching file before doing anything else:
 
@@ -23,10 +23,11 @@ Load the matching file before doing anything else:
 |---------|------|---------|
 | `init` | `commands/init.md` | Bootstrap Updatecli in a repository that has none |
 | `audit` | `commands/audit.md` | Review existing manifests and report findings |
+| `why` | `commands/why.md` | Explain why a dependency is not being updated |
 
 A path after the command is the folder to work on (default: the repository root).
 
-When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. For other requests (adding one pipeline, fixing a failing one, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
+When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. A question such as "why is X not updated" follows `why`. For other requests (adding one pipeline, fixing a failing one, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
 
 ## References
 

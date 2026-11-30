@@ -18,7 +18,7 @@ CLAUDE.md                # imports AGENTS.md for Claude Code
 .claude-plugin/          # Claude Code plugin and marketplace metadata
 scripts/
 ├── check-portability.sh # checks the skill uses only the Agent Skills format
-└── test-why.sh          # runs the why fixtures
+└── test-fixtures.sh     # runs the fixtures under tests/
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
 ├── commands/            # one file per command: init.md, audit.md, upgrade.md, why.md
@@ -31,7 +31,7 @@ skills/updatecli/
     ├── policies-catalogue.md   # synced, do not edit
     ├── deprecations.adoc       # synced, do not edit
     └── schemas/                # synced, do not edit
-tests/why/               # one small repository per cause in commands/why.md
+tests/                   # one small repository per case, by command: why/, upgrade/
 updatecli-compose.yaml   # Updatecli running on this repository
 updatecli/               # its local pipelines and values
 ```
@@ -101,13 +101,13 @@ Run the commands against real repositories, ideally one that has no Updatecli se
 
 Check that `init` writes files that follow the conventions and pass `updatecli manifest validate`, and that `audit` cites the right ids. Mention in your pull request which repositories and agents you tried.
 
-If you change `commands/why.md`, run its fixtures. The script needs `updatecli`, `git` and network access, and must print `ok` for every fixture:
+If you change `commands/why.md` or `commands/upgrade.md`, run the fixtures. The script needs `updatecli`, `git` and network access, and must print `ok` for every fixture:
 
 ```sh
-sh scripts/test-why.sh
+sh scripts/test-fixtures.sh
 ```
 
-A new cause in `why.md` comes with a fixture in `tests/why/`, whose outcome must not change when something new is released upstream; `tests/why/README.md` explains how.
+A new cause in `why.md` comes with a fixture in `tests/why/`, and a new deprecated form in `upgrade.md` with one in `tests/upgrade/`. A fixture's outcome must not change when something new is released upstream; the README in each folder explains how.
 
 If you change `updatecli-compose.yaml` or `updatecli/`, dry run them:
 

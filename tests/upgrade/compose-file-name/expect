@@ -1,0 +1,2 @@
+run updatecli compose show
+match Deprecated default compose file "update-compose.yaml" detected

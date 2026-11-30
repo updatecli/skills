@@ -1,0 +1,2 @@
+run updatecli pipeline diff --disable-changelog --disable-udash-report -c pipeline.yaml
+match current yaml key is "version" and should be updated to "\$\.version"

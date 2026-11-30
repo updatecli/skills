@@ -1,0 +1,4 @@
+policies:
+  - name: Local pipelines
+    config:
+      - pipeline.yaml

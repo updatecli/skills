@@ -1,0 +1,2 @@
+run updatecli pipeline diff --disable-changelog --disable-udash-report -c pipeline.yaml
+match Engine "dasel/v1" is deprecated

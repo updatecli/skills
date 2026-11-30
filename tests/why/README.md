@@ -12,7 +12,7 @@ Each folder holds:
 Run them all from the repository root:
 
 ```sh
-sh scripts/test-why.sh
+sh scripts/test-fixtures.sh
 ```
 
 The script checks that Updatecli still prints the evidence `why.md` relies on, and that the dry run left every file untouched. To test the skill itself, copy a fixture into an empty folder, ask an agent the question from its `README.md`, and compare the answer.

@@ -1,0 +1,2 @@
+run updatecli manifest validate --experimental --strict -c pipeline.yaml
+match "sourceID" is deprecated in favor of "sourceid"

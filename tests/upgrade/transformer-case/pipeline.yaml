@@ -1,0 +1,9 @@
+name: "test: transformer-case"
+sources:
+  default:
+    kind: yaml
+    spec:
+      file: data.yaml
+      key: $.version
+    transformers:
+      - addPrefix: "v"

@@ -1,0 +1,7 @@
+name: "test: compose-file-name"
+sources:
+  default:
+    kind: yaml
+    spec:
+      file: data.yaml
+      key: $.version

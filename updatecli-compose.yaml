@@ -10,9 +10,7 @@ policies:
     config:
       - updatecli/updatecli.d/
 
-  # Keeps the skill's copy of the published policy catalogue in sync with
-  # https://github.com/updatecli/policies/blob/main/POLICIES.md, which is
-  # regenerated upstream whenever a policy is published.
+  # Syncs references/policies-catalogue.md from the policies repository's POLICIES.md.
   - name: Sync the policy catalogue
     id: policies-catalogue
     policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
@@ -26,9 +24,7 @@ policies:
         - src: POLICIES.md
           dst: skills/updatecli/references/policies-catalogue.md
 
-  # Keeps the skill's copy of the Updatecli JSON schemas in sync with
-  # https://github.com/updatecli/website/tree/master/content/en/schema/latest,
-  # which is regenerated for every Updatecli release.
+  # Syncs references/schemas/ from the website, regenerated for every Updatecli release.
   - name: Sync the Updatecli JSON schemas
     id: schemas
     policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
@@ -46,7 +42,17 @@ policies:
         - src: content/en/schema/latest/policy/metadata/config.json
           dst: skills/updatecli/references/schemas/policy-metadata.json
 
-  # Keeps the policy pins of this compose file current (convention P2).
+  # Installs and updates the GitHub workflows that run Updatecli.
+  - name: Updatecli GitHub workflows
+    id: updatecli-workflows
+    policy: ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:0.3.0@sha256:fd4a504b762f5b6493947985759f8be93f9bfc22175cddbdd4a41e77fc03b414
+    valuesinline:
+      pipelineid: updatecli-workflows
+      gha:
+        # No GitHub App secrets in this repository: use GITHUB_TOKEN.
+        auth: token
+
+  # Keeps the policy versions in this file up to date.
   - name: Updatecli policies
     id: updatecli
     policy: ghcr.io/updatecli/policies/autodiscovery/updatecli:0.12.0@sha256:6b53297d62350862ce1205fc183539c985464b97678404f7da9c133a442b0576

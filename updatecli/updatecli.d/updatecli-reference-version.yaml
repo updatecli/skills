@@ -3,26 +3,21 @@
 name: "chore: bump Updatecli reference version"
 pipelineid: updatecli-reference-version
 
-# SCM settings come from updatecli/values.d/scm.yaml.
-# {{ if .scm.enabled }}
+# Owner, repository and branch come from updatecli/values.d/scm.yaml.
 scms:
   default:
-    kind: '{{ default "github" .scm.kind }}'
+    kind: github
     spec:
       owner: '{{ .scm.owner }}'
       repository: '{{ .scm.repository }}'
-      branch: '{{ default "main" .scm.branch }}'
+      branch: '{{ .scm.branch }}'
       user: '{{ .scm.user }}'
       email: '{{ .scm.email }}'
-      # {{ if .scm.env_token }}
-      token: '{{ requiredEnv .scm.env_token }}'
-      # {{ end }}
 
 actions:
   default:
-    kind: '{{ if eq (default "github" .scm.kind) "gitlab" }}gitlab/mergerequest{{ else }}{{ default "github" .scm.kind }}/pullrequest{{ end }}'
+    kind: github/pullrequest
     scmid: default
-# {{ end }}
 
 sources:
   updatecli:
@@ -39,9 +34,7 @@ targets:
     name: Update the version mentioned in references/autodiscovery.md
     kind: file
     sourceid: updatecli
-    # {{ if .scm.enabled }}
     scmid: default
-    # {{ end }}
     spec:
       file: skills/updatecli/references/autodiscovery.md
       matchpattern: 'This table reflects Updatecli v[0-9.]+\.'
@@ -51,9 +44,7 @@ targets:
     name: Update the version mentioned in S2 of references/conventions.md
     kind: file
     sourceid: updatecli
-    # {{ if .scm.enabled }}
     scmid: default
-    # {{ end }}
     spec:
       file: skills/updatecli/references/conventions.md
       matchpattern: 'This table reflects the code of Updatecli v[0-9.]+ '

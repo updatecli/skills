@@ -11,17 +11,26 @@ Policies are Updatecli manifests packaged as OCI artifacts. The official ones li
 ## Using one
 
 ```yaml
+values:
+  - updatecli/values.d/scm.yaml
+
 policies:
+  - name: Local pipelines
+    id: local
+    config:
+      - updatecli/updatecli.d/
+
   - name: Go modules
     id: golang
     policy: ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0@sha256:<digest>
-    values:
-      - updatecli/values.d/scm.yaml
     valuesinline:
       pipelineid: golang
       groupby: all
 ```
 
+- The compose file starts with the shared values and the `local` entry (F4).
+- Shared SCM values are listed once, in the top level `values`, and Updatecli passes them to every policy in that compose file (F8). A compose file under `updatecli-compose.d` does not inherit them: it lists them itself (F7).
+- A policy's own settings go in `valuesinline` while they are few, or in a file under `updatecli/values.d/` listed in the entry's `values` when they are long or reused by several compose files (F8).
 - `id` must be stable: it is how `--only-policy-ids` and `--ignored-policy-ids` select policies. Set `valuesinline.pipelineid` to the same kebab-case value (N1).
 - Each policy has a `values.yaml` documenting what it accepts. Read it before writing `valuesinline`; read it with `updatecli manifest show <policy-ref>` or from the policy's source folder.
 
@@ -39,7 +48,7 @@ Keep pins fresh by adding the `autodiscovery/updatecli` policy pointed at the re
 
 ## SCM values
 
-Policies expect an `scm` block. Keep it in `updatecli/values.d/scm.yaml` as convention S1 in `conventions.md` describes; local pipelines read the same file. Short form:
+Policies expect an `scm` block. Keep it in `updatecli/values.d/scm.yaml` as convention S1 in `conventions.md` describes, and list that file in the top level `values` of each compose file, included ones too (F7, F8); local pipelines read the same file. Short form:
 
 ```yaml
 scm:

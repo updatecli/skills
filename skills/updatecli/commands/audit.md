@@ -80,4 +80,4 @@ Use this structure:
 
 Severity: **error** (broken or unsafe), **warning** (works but will rot or mislead), **info** (improvement).
 
-After the report, offer to fix the findings. Fix only what the user picks, then re-run validate and diff.
+After the report, offer to fix the findings. Fix only what the user picks, then re-run validate and diff. Close a coverage gap as `commands/add.md` describes.

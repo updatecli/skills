@@ -1,0 +1,106 @@
+# add
+
+Cover one more dependency, file or tool with the existing Updatecli setup, such as `add golangci-lint`, `add .nvmrc` or `add the Helm values for myApp`. It is the next step after an `audit` coverage gap, or after a `why` answer of "not covered".
+
+The argument says what to cover, as the user names it: a tool, a file, an ecosystem, or the deployed version of one of their applications. If none is given, ask what to add. `add ci` sets up the workflows that run Updatecli; see step 3.
+
+Add writes the cover, validates it and dry runs it. It never runs `apply`, and it changes only Updatecli files: the dependency itself moves when the pipeline runs.
+
+## Steps
+
+1. **Check the starting point.** Add extends an existing setup. If the repository has no `updatecli-compose.yaml`, follow `commands/init.md` instead, and say so: it detects the other ecosystems too. If it has Updatecli files but no compose file, write the cover where its existing files are, and suggest `audit`.
+
+2. **Find where it is pinned.** Search the repository for the dependency, and list each file and line that pins its version. Look beyond the obvious file: the same tool is often pinned in a workflow, a Dockerfile `ARG`, a Makefile and the README at once, and all of them should move together. If nothing pins it, say so and ask where it should be pinned: there is nothing to update yet.
+
+3. **Check what already covers it.** Render the setup (`updatecli compose show`) and find any policy entry or local pipeline whose crawler or target reaches each pin, as step 2 of `commands/why.md` does. Then:
+   - Every pin is covered: say by what, add nothing, and suggest `why` if the dependency is not moving.
+   - A crawler of the right ecosystem exists but its `rootdir`, `only` or `ignore` leaves the file out: widen that scope rather than adding a second entry, unless the exclusion is on purpose. Ask when you cannot tell.
+   - For `add ci`: check C1 in `references/conventions.md` and follow step 7 of `commands/init.md`.
+
+4. **Pick the cover.** Prefer a published policy (P3); say which you picked and why in one line.
+   - Files a crawler reads (`references/autodiscovery.md`) are covered by its `autodiscovery/<name>` policy. Other pins are in `references/update-scenarios.md`, which names the policy or the local pipeline for each. Check `references/policies-catalogue.md` for a newer policy that fits.
+   - Write a local pipeline when no policy covers the pin, when the policy covers only part of it (such as `golang/version`, which only reads a job named `build`), or when the user prefers to maintain it themselves.
+   - Ask only what you cannot infer: where the new version comes from, when the pin does not say (the tool's GitHub repository is the usual source), and which versions to accept, when the current pin suggests a limit, such as a major version the project stays on.
+
+5. **Write a policy entry.** Add it to `updatecli-compose.yaml`, or to the included compose file of its ecosystem (F7), following `commands/init.md` steps 4 and 5:
+   - pinned by tag and digest (P1), resolved as `references/policies.md` describes;
+   - with an `id` and an identical `valuesinline.pipelineid`, unique across the compose files (N1);
+   - read the policy's `values.yaml` before writing `valuesinline`, and scope it with `spec` only when the repository needs it;
+   - for a new autodiscovery entry: `tracks` when versions follow semver (A1, A2), and a security updates entry when the crawler supports it (A3);
+   - labels: `release` when it follows one of the user's own releases (L2), `monitor: "active"` only if the user wants it (L1);
+   - nothing else to change for P2: the `autodiscovery/updatecli` entry picks up the new pin, as long as it covers the compose file you edited.
+
+6. **Or write a local pipeline.** Write it to `updatecli/updatecli.d/<pipelineid>.yaml` (F1, F6), where the `local` entry picks it up (F4). If the compose file has no `local` entry, add it as F4 shows.
+   - `pipelineid` in kebab-case, and a `name` in conventional commit form, such as `deps(golangci-lint): bump golangci-lint version` (N2).
+   - One source, and one target per pin found in step 2: pins that must match go in one pipeline, so they land in one pull request (N3). A pin of the same tool in another component that moves on its own gets its own pipeline.
+   - Pick the source kind for where releases are published, such as `githubrelease`, `dockerimage`, `helmchart` or `golang`, and select versions with a `versionfilter` (`references/manifest-basics.md`). Add an `age` minimum if the user wants a cooldown.
+   - Pick the target kind for the file's format, so it edits exactly one value: `dockerfile` with an `ARG` or `ENV` matcher, `yaml` with a `$.` key, `json`, `toml`, `toolversions` for `.tool-versions`, `file` with `matchpattern` and `replacepattern` for the rest, such as Makefiles, scripts, `.nvmrc` or the README. Make the pattern specific enough to match only the pin. Query the schema for the fields of the kind you picked (`references/manifest-basics.md`) rather than guessing.
+   - When the source returns `v1.2.3` and the file holds `1.2.3`, add a `trimprefix` transformer on the source or target.
+   - SCM and action: write the provider as a literal and read `owner`, `repository` and `branch` from `updatecli/values.d/scm.yaml` (S1, S3), with no token in the file (S2). Use only `scmid` and `sourceid` values defined in the manifest.
+   - `version` when the pipeline uses a recent setting (M2), and the file valid YAML before templating (M1).
+   - Labels as for a policy entry: `release` for the user's own releases (L2).
+
+   Shape, for a tool pinned in a Dockerfile and a Makefile:
+
+   ```yaml
+   name: "deps(golangci-lint): bump golangci-lint version"
+   pipelineid: golangci-lint
+
+   scms:
+     default:
+       kind: github
+       spec:
+         owner: '{{ .scm.owner }}'
+         repository: '{{ .scm.repository }}'
+         branch: '{{ .scm.branch }}'
+
+   actions:
+     default:
+       kind: github/pullrequest
+       scmid: default
+
+   sources:
+     golangci-lint:
+       name: Get the latest golangci-lint release
+       kind: githubrelease
+       spec:
+         owner: golangci
+         repository: golangci-lint
+         versionfilter:
+           kind: semver
+           pattern: "~2"
+
+   targets:
+     dockerfile:
+       name: "deps(golangci-lint): update the Dockerfile"
+       kind: dockerfile
+       scmid: default
+       sourceid: golangci-lint
+       spec:
+         file: Dockerfile
+         instruction:
+           keyword: ARG
+           matcher: GOLANGCI_LINT_VERSION
+     makefile:
+       name: "deps(golangci-lint): update the Makefile"
+       kind: file
+       scmid: default
+       sourceid: golangci-lint
+       spec:
+         file: Makefile
+         matchpattern: 'GOLANGCI_LINT_VERSION \?= .*'
+         replacepattern: 'GOLANGCI_LINT_VERSION ?= {{ source "golangci-lint" }}'
+   ```
+
+7. **Verify.** Run, in order, and fix what fails:
+   - `updatecli manifest validate --disable-templating -c <file>` on each manifest you wrote (M1).
+   - `updatecli compose show`, to check the new pipeline renders and nothing else changed.
+   - A dry run of the new cover only: `updatecli compose diff --disable-changelog --only-policy-ids <id>` for a policy entry, or `updatecli compose diff --disable-changelog --only-policy-ids local --pipeline-ids <pipelineid>` for a local pipeline.
+
+   Every target must reach its pin: a target that matches nothing fails the run, and one that reports "nothing to change" while the pin is behind the latest accepted version reads the wrong value. Either the run shows the pending update, or the pin is already current. A skip from a version filter or an age minimum is expected (`commands/why.md` lists the causes). With an SCM, the dry run reads the files of the remote branch: a pin that is not pushed yet is not there, so say so rather than loosen the target. Check `git status` afterwards, since some crawlers run tools that rewrite lock files, and tell the user what changed.
+
+   `diff` needs network access and, for SCM backed runs, a token in the environment. If it fails only on authentication, report that and do not keep retrying.
+
+## Report
+
+End with: the cover you picked and why, the files written or edited, the policy and version pinned, what the dry run would change, and anything you could not verify. Offer to add the same tool's other pins, or the related security entry, if you left them out.

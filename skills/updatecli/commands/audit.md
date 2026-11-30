@@ -8,7 +8,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
 2. **Validate.** Run `updatecli manifest validate` on the manifests, and `updatecli compose show` (or `updatecli manifest show -c <path>`) to confirm they render. Rendering errors come first in the report.
 
-3. **Dry run.** Run `updatecli compose diff` (or `updatecli pipeline diff -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects.
+3. **Dry run.** Run `updatecli compose diff --disable-changelog` (or `updatecli pipeline diff --disable-changelog -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects.
 
 4. **Check each finding below.** Read the manifests themselves; do not rely only on CLI output.
 

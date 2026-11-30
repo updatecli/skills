@@ -91,8 +91,8 @@ targets:
 | `updatecli version` | Check the CLI is installed and which version |
 | `updatecli manifest validate -c <path> [--strict]` | Schema validation |
 | `updatecli manifest show -c <path>` / `updatecli compose show` | Render manifests after templating |
-| `updatecli pipeline diff -c <path>` / `updatecli compose diff` | Dry run: what would change |
-| `updatecli pipeline apply -c <path>` / `updatecli compose apply` | Make the changes. Only when the user asks |
+| `updatecli pipeline diff -c <path>` / `updatecli compose diff` | Dry run: what would change. Add `--disable-changelog` unless the changelog is needed |
+| `updatecli pipeline apply -c <path>` / `updatecli compose apply` | Make the changes. Only when the user asks. Keeps the changelog in pull requests unless `--disable-changelog` is set |
 | `updatecli manifest upgrade` | Migrate manifests to the latest syntax |
 | `updatecli jsonschema` | Export the schema of the installed version, when it differs from the latest |
 

@@ -66,7 +66,7 @@ A minimal `updatecli-compose.yaml` at the repository root, built from published 
 6. **Verify.** Run, in order, and fix what fails:
    - `updatecli manifest validate --disable-templating -c <file>` on each `.yaml` manifest you wrote (M1)
    - `updatecli compose show` to see the pipelines the policies expand to
-   - `updatecli compose diff` to see what would change
+   - `updatecli compose diff --disable-changelog` to see what would change
 
    `diff` needs network access and, for SCM backed runs, a token in the environment. If it fails only on authentication, report that and do not keep retrying.
 

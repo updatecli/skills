@@ -1,0 +1,3 @@
+run updatecli manifest show --disable-prepare -c pipeline.yaml
+match The kind "github" for actions is deprecated in favor of 'github/pullrequest'
+match 'automerge' is deprecated

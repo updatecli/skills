@@ -1,0 +1,16 @@
+name: "test: commit-title"
+scms:
+  default:
+    kind: github
+    spec:
+      owner: example
+      repository: example
+      branch: main
+      commitmessage:
+        type: chore
+        title: "custom commit title"
+sources:
+  default:
+    kind: shell
+    spec:
+      command: echo 1.0.0

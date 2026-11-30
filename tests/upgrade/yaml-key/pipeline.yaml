@@ -1,0 +1,7 @@
+name: "test: yaml-key"
+sources:
+  default:
+    kind: yaml
+    spec:
+      file: data.yaml
+      key: version

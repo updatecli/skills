@@ -1,7 +1,10 @@
 #!/bin/sh
-# Runs every fixture under tests/why and checks that Updatecli still prints the
-# evidence skills/updatecli/commands/why.md relies on. Needs updatecli, git and
-# network access. Prints one line per fixture and exits 1 if any fails.
+# Runs every fixture under tests/<command>/<case> and checks that Updatecli still
+# prints the evidence the skill's commands rely on. A fixture's "expect" file
+# holds one check per line: "run <command>" (default: a debug pipeline diff of
+# pipeline.yaml), "match <regex>", "nomatch <regex>" and "requires <command>".
+# Fixtures without "expect" are skipped. Needs updatecli, git and network access.
+# Prints one line per fixture and exits 1 if any fails.
 #
 # The debug output can hold sensitive data, so it is never printed: a failing
 # fixture's log stays in the work directory named at the end.
@@ -11,8 +14,8 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)
 failed=0
 
-for dir in "$root"/tests/why/*/; do
-  name=$(basename "$dir")
+for dir in "$root"/tests/*/*/; do
+  name=$(basename "$(dirname "$dir")")/$(basename "$dir")
   expect="$dir/expect"
   [ -f "$expect" ] || continue
 
@@ -25,15 +28,19 @@ for dir in "$root"/tests/why/*/; do
     continue
   fi
 
+  run=$(sed -n 's/^run //p' "$expect")
+  [ -n "$run" ] || run="updatecli pipeline diff --debug --disable-changelog --disable-udash-report -c pipeline.yaml"
+
   copy="$work/$name"
   log="$work/$name.log"
+  mkdir -p "$(dirname "$copy")"
   cp -R "$dir" "$copy"
   (
     cd "$copy" &&
       git init -q &&
       git add -A &&
       git -c user.name=test -c user.email=test@example.com commit -qm fixture &&
-      updatecli pipeline diff --debug --disable-changelog --disable-udash-report -c pipeline.yaml
+      sh -c "$run"
   ) >"$log" 2>&1
 
   problems=""

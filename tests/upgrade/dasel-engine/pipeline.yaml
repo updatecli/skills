@@ -1,0 +1,7 @@
+name: "test: dasel-engine"
+sources:
+  default:
+    kind: json
+    spec:
+      file: data.json
+      key: .version

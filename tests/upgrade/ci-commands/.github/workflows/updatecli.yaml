@@ -1,0 +1,10 @@
+name: Updatecli
+on:
+  workflow_dispatch:
+jobs:
+  updatecli:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: updatecli/updatecli-action@v2
+      - run: updatecli diff --config updatecli.d

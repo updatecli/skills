@@ -1,0 +1,23 @@
+name: "test: conditionids"
+sources:
+  default:
+    kind: yaml
+    spec:
+      file: data.yaml
+      key: $.version
+conditions:
+  check:
+    kind: yaml
+    disablesourceinput: true
+    spec:
+      file: data.yaml
+      key: $.version
+      value: 1.0.0
+targets:
+  default:
+    kind: yaml
+    conditionids:
+      - check
+    spec:
+      file: data.yaml
+      key: $.version

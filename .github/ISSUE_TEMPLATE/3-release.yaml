@@ -1,0 +1,19 @@
+name: Skill Release
+title: "updatecli skill <VERSION> release"
+description: Issue with all the items needed to release a new version of the skill
+labels: ["release"]
+
+body:
+  - type: textarea
+    attributes:
+      label: Checklist
+      description: Base checklist for the release process. Please, add or remove items as needed.
+      value: |
+        - [ ] Pick the version from the semantic versioning table in CONTRIBUTING.md (major, minor or patch)
+        - [ ] Bump `metadata.version` in `skills/updatecli/SKILL.md` and `version` in `.claude-plugin/plugin.json` to the same value
+        - [ ] Run `sh scripts/check-portability.sh`, it must print `portability: ok`
+        - [ ] Commit both as `chore: release <VERSION>`
+        - [ ] Tag the version `git tag -a v<VERSION> -m "updatecli skill <VERSION>"`
+        - [ ] Push the branch and the tag `git push --follow-tags`
+        - [ ] Publish the GitHub release `gh release create v<VERSION> --generate-notes`
+        - [ ] Check that the Updatecli workflows triggered by the release are green

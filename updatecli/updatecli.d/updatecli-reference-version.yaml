@@ -1,10 +1,9 @@
-# The references state which Updatecli version they were written against.
-# Bump that mention when a new Updatecli release is out, so a reviewer
-# knows to check the crawler list and the CLI flags again.
+# Bumps the Updatecli version the references were checked against, so the
+# pull request reminds a reviewer to recheck the crawlers and token variables.
 name: "chore: bump Updatecli reference version"
 pipelineid: updatecli-reference-version
 
-# Shared SCM settings come from updatecli/values.d/scm.yaml (convention S1).
+# SCM settings come from updatecli/values.d/scm.yaml.
 # {{ if .scm.enabled }}
 scms:
   default:
@@ -23,7 +22,6 @@ actions:
   default:
     kind: '{{ if eq (default "github" .scm.kind) "gitlab" }}gitlab/mergerequest{{ else }}{{ default "github" .scm.kind }}/pullrequest{{ end }}'
     scmid: default
-    title: 'chore: bump Updatecli reference version'
 # {{ end }}
 
 sources:
@@ -48,3 +46,15 @@ targets:
       file: skills/updatecli/references/autodiscovery.md
       matchpattern: 'This table reflects Updatecli v[0-9.]+\.'
       replacepattern: 'This table reflects Updatecli {{ source "updatecli" }}.'
+
+  conventions:
+    name: Update the version mentioned in S2 of references/conventions.md
+    kind: file
+    sourceid: updatecli
+    # {{ if .scm.enabled }}
+    scmid: default
+    # {{ end }}
+    spec:
+      file: skills/updatecli/references/conventions.md
+      matchpattern: 'This table reflects the code of Updatecli v[0-9.]+ '
+      replacepattern: 'This table reflects the code of Updatecli {{ source "updatecli" }} '

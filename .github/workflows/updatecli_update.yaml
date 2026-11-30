@@ -1,0 +1,38 @@
+---
+name: Updatecli - Update
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 1 * * *"
+permissions: {}
+jobs:
+  updatecli:
+    name: "Updatecli - ${{ matrix.target_name }}"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - target_name: "existing pipelines"
+            apply_args: "--existing-only=true"
+    steps:
+      - name: "Checkout"
+        uses: "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" # v7.0.1
+        with:
+          persist-credentials: false
+      - name: "Setup updatecli"
+        uses: "updatecli/updatecli-action@8aa7bec31d6463e47c947f06c6b1df7dba276e07" # v3.11.0
+        with:
+          version: "v0.125.0"
+      - name: "Run updatecli"
+        run: updatecli compose apply --clean-git-branches=true ${{ matrix.apply_args }}
+        env:
+          UPDATECLI_GITHUB_ACTOR: ${{ github.actor }}
+          UPDATECLI_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

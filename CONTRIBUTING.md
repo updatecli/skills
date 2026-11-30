@@ -1,0 +1,133 @@
+# Contributing
+
+Thanks for your interest in the Updatecli skills. Questions, feedback and pull requests are all welcome.
+
+This repository holds one Agent Skill, `skills/updatecli`, packaged as a Claude Code plugin. It contains no code to build: a contribution changes the Markdown that tells an agent how to write and review Updatecli configurations. This guide covers how that Markdown is organised, how to try a change, and how to get it reviewed. To contribute to Updatecli itself, see its [contributing guide](https://github.com/updatecli/updatecli/blob/main/CONTRIBUTING.adoc).
+
+## Requirements
+
+- [Claude Code](https://claude.com/claude-code), to load and try the skill.
+- The [`updatecli`](https://www.updatecli.io/docs/prologue/installation/) CLI, latest release. The skill supports only that release, and so should every example you add.
+- `jq`, to query the JSON schemas in `skills/updatecli/references/schemas/`.
+
+## Layout
+
+```
+.claude-plugin/          # plugin and marketplace metadata, including the version
+skills/updatecli/
+├── SKILL.md             # routing and the rules every command follows
+├── commands/            # one file per command: init.md, audit.md
+└── references/          # loaded on demand by the commands
+    ├── conventions.md   # the conventions init applies and audit checks
+    ├── update-scenarios.md
+    ├── autodiscovery.md
+    ├── policies.md
+    ├── manifest-basics.md
+    ├── policies-catalogue.md   # synced, do not edit
+    └── schemas/                # synced, do not edit
+updatecli-compose.yaml   # Updatecli running on this repository
+updatecli/               # its local pipelines and values
+```
+
+`SKILL.md` stays short because it is loaded every time the skill triggers. Put details in a reference file and point to it from where it is needed.
+
+## What to change, and where
+
+### Conventions
+
+Most contributions add or refine a convention in `references/conventions.md`.
+
+1. Pick the area by its letter: file layout (F), writing manifests (M), naming (N), policies (P), Git hosting (S), labels (L), continuous integration (C), new autodiscovery configurations (A).
+2. Give it the next free number in that area. Ids are cited in audit findings and in other people's reviews, so never renumber or reuse one. To retire a convention, say so in place and keep its id.
+3. Follow the shape of the others:
+   - **Rule:** what to do, with an example when it helps.
+   - **Why:** the reason, so an agent can apply the rule to cases it does not list.
+   - **Check:** what `audit` looks for, concrete enough to check mechanically.
+   - **Audit severity:** `error`, `warning` or `info`.
+4. Reference the id from `commands/init.md` where `init` should apply it, and from `commands/audit.md` when the generic convention check is not enough.
+
+### Commands
+
+A command is one file in `commands/`, routed by the first argument in `SKILL.md`. Discuss a new command in an issue first, so its scope is agreed before the Markdown is written.
+
+### Update scenarios and policies
+
+When you find a place where repositories pin versions that the skill does not know about, add it to `references/update-scenarios.md`, with the published policy or local pipeline that keeps it current.
+
+### Files you must not edit
+
+These files are copies kept in sync by this repository's own Updatecli pipelines (`updatecli-compose.yaml`). A manual edit is overwritten at the next sync.
+
+| File | Upstream |
+|------|----------|
+| `references/policies-catalogue.md` | [`POLICIES.md`](https://github.com/updatecli/policies/blob/main/POLICIES.md) in updatecli/policies |
+| `references/schemas/*.json` | [`content/en/schema/latest`](https://github.com/updatecli/website/tree/master/content/en/schema/latest) in updatecli/website |
+
+Fix errors in them upstream.
+
+## Writing guidelines
+
+- Verify every claim against Updatecli. Check flags with `updatecli <command> --help`, fields with the schemas (see `references/manifest-basics.md`), and behaviour in the [Updatecli source](https://github.com/updatecli/updatecli). The skill is only as accurate as its references, and an agent repeats a wrong claim with confidence.
+- Validate every YAML example by running it through `updatecli manifest validate` or `updatecli compose show`, with its placeholders (`<owner>`, `<digest>`) filled in.
+- Give the reason next to each rule. An agent applies a reason to new cases; a bare rule it applies only literally.
+- Use published policies in examples, not hand written pipelines, as the skill itself does (P3).
+- Write plainly, in short sentences and the active voice. Agents and people both read the reference files.
+
+## Trying a change
+
+Load the plugin from your checkout, without installing it:
+
+```sh
+claude --plugin-dir /path/to/skills
+claude plugin validate /path/to/skills
+```
+
+Then run the commands against real repositories, ideally one that has no Updatecli setup and one that does:
+
+```
+/updatecli:updatecli init
+/updatecli:updatecli audit
+```
+
+Check that `init` writes files that follow the conventions and pass `updatecli manifest validate`, and that `audit` cites the right ids. Mention in your pull request which repositories you tried.
+
+If you change `updatecli-compose.yaml` or `updatecli/`, dry run them:
+
+```sh
+updatecli compose diff --disable-changelog
+```
+
+## Commits and pull requests
+
+- Write commit messages as [conventional commits](https://www.conventionalcommits.org/): `feat:` for new conventions, commands or behaviour, `fix:` for wrong guidance, `docs:` for this repository's own documentation, `chore:` for synced content and maintenance. The sync pipelines in `updatecli-compose.yaml` title their pull requests with `chore:` too. Cite the convention id when there is one, such as `feat: add F8, compose values go where they are shared`.
+- Keep one topic per pull request. A new convention and the command changes that apply it belong together; an unrelated fix does not.
+- Do not bump the version in a pull request: it is done at release time.
+
+## Releases
+
+The version lives in `.claude-plugin/plugin.json` and follows [semantic versioning](https://semver.org/). Claude Code offers plugin users an update only when that version changes, so every release bumps it.
+
+| Bump | When |
+|------|------|
+| Major | A command is removed or renamed, or a convention changes meaning so that existing setups would fail an audit they used to pass |
+| Minor | A new command or convention, or a new check in `audit` |
+| Patch | Corrected or clarified guidance, synced catalogue or schemas |
+
+To release:
+
+1. Bump `version` in `.claude-plugin/plugin.json` and commit it as `chore: release X.Y.Z`.
+2. Tag the commit: `git tag -a vX.Y.Z -m "updatecli skill X.Y.Z"`.
+3. Push the branch and the tag: `git push --follow-tags`.
+
+## Other ways to contribute
+
+### Feedback
+
+Skills are hard to get right: an agent may follow guidance in ways the author never intended. If the skill wrote a configuration you had to fix, or an audit reported something wrong, [open an issue](https://github.com/updatecli/skills/issues). Include the command you ran, what it did and what you expected.
+
+### Financially
+
+If Updatecli saves you time, consider supporting the project:
+
+- [GitHub Sponsors](https://github.com/sponsors/updatecli)
+- [OpenCollective](https://opencollective.com/updatecli)

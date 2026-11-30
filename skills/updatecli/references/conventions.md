@@ -285,7 +285,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
 ### S2. Tokens come from the provider's own environment variables when it has them
 
-- **Rule:** when the provider reads its token from the environment by itself, leave `token` out of manifests and values entirely, and do not set `scm.env_token`. Tell the user which variable to export instead. Only for providers without such support, set `scm.env_token` and read it with `token: '{{ requiredEnv .scm.env_token }}'` (S1).
+- **Rule:** when the provider reads its token from the environment by itself, leave `token` out of manifests and values entirely, and do not set `scm.env_token`. Instead, document the variable to export, from the table below, in a comment at the top of `updatecli/values.d/scm.yaml` (S1), and tell the user. Do not probe the environment to find which variable is set, and do not override the `env_token` default of a published policy: Updatecli picks the variable at run time, and the environment differs between a laptop and CI. Only for providers without such support, set `scm.env_token` and read it with `token: '{{ requiredEnv .scm.env_token }}'` (S1).
 
   | Kind | Environment variables Updatecli reads by itself | Order |
   |------|--------------------------------------------------|-------|

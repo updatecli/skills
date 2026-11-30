@@ -53,4 +53,5 @@ These hold for every command. Each comes with its reason so you can apply it sen
 - **No secrets in files.** Tokens come from the environment: the provider's own variables where it has them (GitHub, Gitea, Azure DevOps), `env_token` otherwise. See S2 in `references/conventions.md`. If you find a literal token, flag it as an error.
 - **Do not invent ids.** Every `scmid`, `sourceid` and action id must refer to something defined in the same manifest or provided by the policy. Never assume a crawler knows an id you did not define.
 - **Skipped is not failed.** A pipeline whose version filter or age cooldown holds back every candidate version skips; report it as expected behaviour.
+- **Write short, plain comments.** A comment in the user's files says what an entry does or why, in a line or two. Leave out convention ids such as S2 or P1: they mean nothing to the repository's readers. Cite them in findings and in your replies instead.
 - **Keep changes reviewable.** Small files, stable `id` and `pipelineid` values, and clear `name` fields: they become pull request titles and branch names.

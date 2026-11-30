@@ -41,14 +41,9 @@ skills/updatecli/
 └── references/         # loaded on demand
 ```
 
-## Developing
+## Contributing
 
-Test locally without installing:
-
-```
-claude --plugin-dir /path/to/skills
-claude plugin validate /path/to/skills
-```
+See [CONTRIBUTING.md](CONTRIBUTING.md) to try changes locally, add conventions and cut releases.
 
 ## Licence
 

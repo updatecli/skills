@@ -21,7 +21,7 @@ scripts/
 └── test-why.sh          # runs the why fixtures
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
-├── commands/            # one file per command: init.md, audit.md, why.md
+├── commands/            # one file per command: init.md, audit.md, upgrade.md, why.md
 └── references/          # loaded on demand by the commands
     ├── conventions.md   # the conventions init applies and audit checks
     ├── update-scenarios.md
@@ -29,6 +29,7 @@ skills/updatecli/
     ├── policies.md
     ├── manifest-basics.md
     ├── policies-catalogue.md   # synced, do not edit
+    ├── deprecations.adoc       # synced, do not edit
     └── schemas/                # synced, do not edit
 tests/why/               # one small repository per cause in commands/why.md
 updatecli-compose.yaml   # Updatecli running on this repository
@@ -67,6 +68,7 @@ These files are copies kept in sync by this repository's own Updatecli pipelines
 | File | Upstream |
 |------|----------|
 | `references/policies-catalogue.md` | [`POLICIES.md`](https://github.com/updatecli/policies/blob/main/POLICIES.md) in updatecli/policies |
+| `references/deprecations.adoc` | [`content/en/docs/help/deprecations.adoc`](https://github.com/updatecli/website/blob/master/content/en/docs/help/deprecations.adoc) in updatecli/website |
 | `references/schemas/*.json` | [`content/en/schema/latest`](https://github.com/updatecli/website/tree/master/content/en/schema/latest) in updatecli/website |
 
 Fix errors in them upstream.

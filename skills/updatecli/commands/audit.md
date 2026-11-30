@@ -32,6 +32,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
    - Policies pinned by tag only, without a digest, or not pinned at all (P1).
    - Policies or the `updatecli/updatecli-action` version behind the latest release.
    - Policies that nothing keeps current: a repository using policies should also run the `autodiscovery/updatecli` policy on its own compose file and on every compose file it includes (P2, F7).
+   - Deprecated commands, keys and values: what `updatecli manifest validate --experimental --strict` reports, deprecated `updatecli diff|apply|show|prepare` commands in CI, and `updatecli/updatecli-action` on the `v1` or `v2` branch (warning). See `references/deprecations.adoc`, and suggest `upgrade`.
    - Policies from the older `<name>/autodiscovery` family where an `autodiscovery/<name>` one exists (P3).
 
    **Version selection**

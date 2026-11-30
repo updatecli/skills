@@ -1,5 +1,5 @@
-# No token here: export UPDATECLI_GITHUB_TOKEN. In GitHub Actions,
-# Updatecli falls back to GITHUB_TOKEN, so the workflows need no setup.
+# No token here: export UPDATECLI_GITHUB_TOKEN. The workflows use the
+# updatecli bot's GitHub App through the UPDATECLI_GITHUB_APP_* variables.
 scm:
   enabled: true
   kind: github

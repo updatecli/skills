@@ -42,15 +42,29 @@ policies:
         - src: content/en/schema/latest/policy/metadata/config.json
           dst: skills/updatecli/references/schemas/policy-metadata.json
 
-  # Installs and updates the GitHub workflows that run Updatecli.
-  - name: Updatecli GitHub workflows
-    id: updatecli-workflows
+  # Writes .github/workflows/updatecli*.yaml and keeps their Updatecli version
+  # and action digests current. Do not add the updatecli/githubaction policy:
+  # it edits the same files, and the two would revert each other.
+  - name: Updatecli workflows
+    id: updatecli-scaffold
     policy: ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:0.3.0@sha256:fd4a504b762f5b6493947985759f8be93f9bfc22175cddbdd4a41e77fc03b414
     valuesinline:
-      pipelineid: updatecli-workflows
+      pipelineid: updatecli-scaffold
       gha:
-        # No GitHub App secrets in this repository: use GITHUB_TOKEN.
-        auth: token
+        udash:
+          enabled: true
+        update:
+          cron: "0 3 * * *"
+          matrix:
+            - target_name: "existing pipelines"
+              apply_args: "--existing-only=true"
+            - target_name: "monitored pipelines"
+              apply_args: "--labels=monitor:active"
+      pipeline:
+        labels:
+          ecosystem: "updatecli"
+          policy: scaffold
+          monitor: active
 
   # Keeps the policy versions in this file up to date.
   - name: Updatecli policies

@@ -16,9 +16,10 @@ body:
     options:
       - init
       - audit
+      - add
       - upgrade
       - why
-      - Something else (add a pipeline, fix a failing one, explain a manifest)
+      - Something else (fix a failing pipeline, explain a manifest)
   validations:
     required: true
 - type: textarea

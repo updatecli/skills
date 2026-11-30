@@ -2,7 +2,7 @@
 
 Autodiscovery scans a repository and generates pipelines on the fly. Prefer it over hand written pipelines: it keeps working when new dependencies appear.
 
-This file maps files in a repository to crawlers. To find the published policy for a crawler, look it up in `policies-catalogue.md`: names do not always match (the `fleet` crawler is wrapped by `autodiscovery/rancher/fleet`), and some crawlers have no policy. `autodiscovery/all` enables every crawler at once; prefer one policy per ecosystem so users can tune and filter them separately.
+This file maps files in a repository to crawlers. To find the published policy for a crawler, look it up in `references/policies-catalogue.md`: names do not always match (the `fleet` crawler is wrapped by `autodiscovery/rancher/fleet`), and some crawlers have no policy. `autodiscovery/all` enables every crawler at once; prefer one policy per ecosystem so users can tune and filter them separately.
 
 | Crawler | Detect it by |
 |---------|--------------|
@@ -29,7 +29,7 @@ This file maps files in a repository to crawlers. To find the published policy f
 | updatecli | `updatecli-compose.yaml` |
 | woodpecker | `.woodpecker.yaml` |
 
-This table reflects Updatecli v0.125.0. When in doubt, `schemas/manifest.json` lists the crawlers the latest release knows (see `manifest-basics.md`).
+This table reflects Updatecli v0.125.0. When in doubt, `references/schemas/manifest.json` lists the crawlers the latest release knows (see `references/manifest-basics.md`).
 
 ## Rules
 

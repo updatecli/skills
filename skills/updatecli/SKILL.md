@@ -1,45 +1,50 @@
 ---
 name: updatecli
 description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more). Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
-argument-hint: "[init|audit] [path]"
+license: Apache-2.0
+compatibility: Needs a shell, the updatecli CLI (latest release) and jq. Network access for dry runs, policy digests and the newest schemas.
+metadata:
+  version: "0.1.0"
 ---
 
 # Updatecli
 
 Help the user set up and keep healthy the Updatecli configuration of a repository.
 
+Every path in this skill, such as `commands/init.md` or `references/schemas/manifest.json`, is relative to the skill's own directory: the folder that contains this `SKILL.md`. It is not relative to the repository you are working on. Resolve each path against the skill's directory before you read a file or run a command on it.
+
 ## Route the request
 
-Arguments: `$ARGUMENTS`
+The command is `init` or `audit`, optionally followed by a path. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
 
-Read the first word of the arguments and load the matching file before doing anything else:
+Load the matching file before doing anything else:
 
 | Command | File | Purpose |
 |---------|------|---------|
-| `init` | `${CLAUDE_SKILL_DIR}/commands/init.md` | Bootstrap Updatecli in a repository that has none |
-| `audit` | `${CLAUDE_SKILL_DIR}/commands/audit.md` | Review existing manifests and report findings |
+| `init` | `commands/init.md` | Bootstrap Updatecli in a repository that has none |
+| `audit` | `commands/audit.md` | Review existing manifests and report findings |
 
-Any remaining words are a path to work on (default: the repository root).
+A path after the command is the folder to work on (default: the repository root).
 
-With no arguments, or when the skill was triggered by a plain request: if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. For other requests (adding one pipeline, fixing a failing one, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
+When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. For other requests (adding one pipeline, fixing a failing one, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
 
 ## References
 
 Load only what the task needs:
 
-- `${CLAUDE_SKILL_DIR}/references/manifest-basics.md`: pipeline structure, compose files, the JSON schemas and how to query them, and the CLI commands to use.
-- `${CLAUDE_SKILL_DIR}/references/schemas/`: JSON schemas of the latest release for compose files, manifests and policy metadata. These are synced copies that work offline; the Updatecli website serves the newest ones (see `manifest-basics.md`). Never edit them by hand, and query `manifest.json` with `jq` instead of reading it.
-- `${CLAUDE_SKILL_DIR}/references/autodiscovery.md`: which crawler covers which files.
-- `${CLAUDE_SKILL_DIR}/references/update-scenarios.md`: other places versions are pinned, and the policy or local pipeline that covers each.
-- `${CLAUDE_SKILL_DIR}/references/policies.md`: choosing, configuring and pinning published policies.
-- `${CLAUDE_SKILL_DIR}/references/policies-catalogue.md`: every published policy with a recent version. A synced copy of the upstream catalogue; never edit it by hand.
-- `${CLAUDE_SKILL_DIR}/references/conventions.md`: where each kind of file goes, and why. Read it before writing or moving any Updatecli file.
+- `references/manifest-basics.md`: pipeline structure, compose files, the JSON schemas and how to query them, and the CLI commands to use.
+- `references/schemas/`: JSON schemas of the latest release for compose files, manifests and policy metadata. These are synced copies that work offline; the Updatecli website serves the newest ones (see `references/manifest-basics.md`). Never edit them by hand, and query `manifest.json` with `jq` instead of reading it.
+- `references/autodiscovery.md`: which crawler covers which files.
+- `references/update-scenarios.md`: other places versions are pinned, and the policy or local pipeline that covers each.
+- `references/policies.md`: choosing, configuring and pinning published policies.
+- `references/policies-catalogue.md`: every published policy with a recent version. A synced copy of the upstream catalogue; never edit it by hand.
+- `references/conventions.md`: where each kind of file goes, and why. Read it before writing or moving any Updatecli file.
 
 ## Shared rules
 
 These hold for every command. Each comes with its reason so you can apply it sensibly to cases not listed.
 
-- **Target the latest Updatecli release.** It is the only version the skill supports. Updatecli changes quickly and these notes may lag. When unsure of a field, query the JSON schemas instead of guessing: the local copy first, the website endpoint when the copy may be out of date (see `manifest-basics.md`). Then validate with `updatecli manifest validate`. Check `updatecli version`, and suggest upgrading when it is older.
+- **Target the latest Updatecli release.** It is the only version the skill supports. Updatecli changes quickly and these notes may lag. When unsure of a field, query the JSON schemas instead of guessing: the local copy first, the website endpoint when the copy may be out of date (see `references/manifest-basics.md`). Then validate with `updatecli manifest validate`. Check `updatecli version`, and suggest upgrading when it is older.
 - **Prefer published policies over hand written pipelines.** They are maintained upstream and keep working as dependencies are added, which leaves the repository only a pinned reference to maintain. Write a pipeline by hand when the user prefers to maintain everything themselves, or for what no policy covers, and say why (P3).
 - **Dry run before proposing.** Run `diff` (never `apply`) to show what a manifest would change. `apply` commits, pushes and opens pull requests; run it only when the user explicitly asks.
 - **Skip changelogs unless they are needed.** Add `--disable-changelog` to `pipeline diff|apply` and `compose diff|apply` (or set `UPDATECLI_DISABLE_CHANGELOG=true`). Fetching a changelog costs extra HTTP requests per target, which is slow and uses up API rate limits. Leave the flag off when the changelog is what you need: the terminal shows it only with `--debug`, and `apply` puts it in the pull request description. So keep changelogs for an `apply` that opens pull requests, unless the user says otherwise.

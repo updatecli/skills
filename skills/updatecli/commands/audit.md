@@ -1,4 +1,4 @@
-# /updatecli audit
+# audit
 
 Review the Updatecli setup of a repository and report what is wrong, stale or missing. Audit reads and reports; it changes nothing unless the user then asks for fixes.
 

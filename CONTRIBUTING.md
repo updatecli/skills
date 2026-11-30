@@ -2,18 +2,22 @@
 
 Thanks for your interest in the Updatecli skills. Questions, feedback and pull requests are all welcome.
 
-This repository holds one Agent Skill, `skills/updatecli`, packaged as a Claude Code plugin. It contains no code to build: a contribution changes the Markdown that tells an agent how to write and review Updatecli configurations. This guide covers how that Markdown is organised, how to try a change, and how to get it reviewed. To contribute to Updatecli itself, see its [contributing guide](https://github.com/updatecli/updatecli/blob/main/CONTRIBUTING.adoc).
+This repository holds one Agent Skill, `skills/updatecli`, written to the open [Agent Skills format](https://agentskills.io/specification) so that any agent supporting it can use the skill. It is also packaged as a Claude Code plugin. It contains no code to build: a contribution changes the Markdown that tells an agent how to write and review Updatecli configurations. This guide covers how that Markdown is organised, how to try a change, and how to get it reviewed. To contribute to Updatecli itself, see its [contributing guide](https://github.com/updatecli/updatecli/blob/main/CONTRIBUTING.adoc).
 
 ## Requirements
 
-- [Claude Code](https://claude.com/claude-code), to load and try the skill.
+- An agent that supports Agent Skills, to load and try the skill.
 - The [`updatecli`](https://www.updatecli.io/docs/prologue/installation/) CLI, latest release. The skill supports only that release, and so should every example you add.
 - `jq`, to query the JSON schemas in `skills/updatecli/references/schemas/`.
 
 ## Layout
 
 ```
-.claude-plugin/          # plugin and marketplace metadata, including the version
+AGENTS.md                # rules for AI agents changing this repository
+CLAUDE.md                # imports AGENTS.md for Claude Code
+.claude-plugin/          # Claude Code plugin and marketplace metadata
+scripts/
+└── check-portability.sh # checks the skill uses only the Agent Skills format
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
 ├── commands/            # one file per command: init.md, audit.md
@@ -72,24 +76,26 @@ Fix errors in them upstream.
 - Give the reason next to each rule. An agent applies a reason to new cases; a bare rule it applies only literally.
 - Use published policies in examples, not hand written pipelines, as the skill itself does (P3).
 - Write plainly, in short sentences and the active voice. Agents and people both read the reference files.
+- Keep the skill usable by every agent that supports the Agent Skills format: no agent-specific frontmatter, variables, slash commands or tool names, and every path relative to the skill directory. `AGENTS.md` lists the rules, and `sh scripts/check-portability.sh` must pass.
 
 ## Trying a change
 
-Load the plugin from your checkout, without installing it:
+Check that the skill still uses only the Agent Skills format:
+
+```sh
+sh scripts/check-portability.sh
+```
+
+Then load the skill from your checkout in an agent: link or copy `skills/updatecli` into the folder where your agent looks for skills. In Claude Code, load the plugin without installing it:
 
 ```sh
 claude --plugin-dir /path/to/skills
 claude plugin validate /path/to/skills
 ```
 
-Then run the commands against real repositories, ideally one that has no Updatecli setup and one that does:
+Run the commands against real repositories, ideally one that has no Updatecli setup and one that does, by asking "set up Updatecli in this repository" and "audit my Updatecli configuration". A change to how the skill is loaded or routed should be tried in at least two different agents.
 
-```
-/updatecli:updatecli init
-/updatecli:updatecli audit
-```
-
-Check that `init` writes files that follow the conventions and pass `updatecli manifest validate`, and that `audit` cites the right ids. Mention in your pull request which repositories you tried.
+Check that `init` writes files that follow the conventions and pass `updatecli manifest validate`, and that `audit` cites the right ids. Mention in your pull request which repositories and agents you tried.
 
 If you change `updatecli-compose.yaml` or `updatecli/`, dry run them:
 
@@ -105,7 +111,7 @@ updatecli compose diff --disable-changelog
 
 ## Releases
 
-The version lives in `.claude-plugin/plugin.json` and follows [semantic versioning](https://semver.org/). Claude Code offers plugin users an update only when that version changes, so every release bumps it.
+The version follows [semantic versioning](https://semver.org/) and lives in two places that must match: `metadata.version` in `skills/updatecli/SKILL.md`, which every agent can read, and `version` in `.claude-plugin/plugin.json`. Claude Code offers plugin users an update only when the plugin version changes, so every release bumps both.
 
 | Bump | When |
 |------|------|
@@ -115,7 +121,7 @@ The version lives in `.claude-plugin/plugin.json` and follows [semantic versioni
 
 To release:
 
-1. Bump `version` in `.claude-plugin/plugin.json` and commit it as `chore: release X.Y.Z`.
+1. Bump `metadata.version` in `skills/updatecli/SKILL.md` and `version` in `.claude-plugin/plugin.json`, and commit both as `chore: release X.Y.Z`.
 2. Tag the commit: `git tag -a vX.Y.Z -m "updatecli skill X.Y.Z"`.
 3. Push the branch and the tag: `git push --follow-tags`.
 

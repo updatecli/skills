@@ -77,6 +77,39 @@ Conventions are grouped by area. An id is the area letter followed by a number c
 - **Check:** a root compose file with more than about ten entries uses `include`; every included file lives under `updatecli-compose.d/`, lists the shared SCM values, and is covered by an `autodiscovery/updatecli` entry.
 - **Audit severity:** info for a long root file; warning for an included file without the shared values or without P2 coverage.
 
+### F8. Compose values go where they are shared: global, inline or a values file
+
+- **Rule:** put each value at the level that matches how widely it is used:
+
+  ```yaml
+  values:
+    # Settings every policy needs, such as the SCM (S1), are listed once
+    - updatecli/values.d/scm.yaml
+
+  policies:
+    - name: Local policy
+      valuesinline:
+        # A few settings specific to this entry stay inline
+        pipelineid: example
+      values:
+        # A values file when the settings are reused by several compose
+        # files, or when they form a long list
+        - updatecli/values.d/versionfilter.yaml
+  ```
+
+  - **Global `values`:** settings that apply to every policy of the compose file, such as `scm.yaml`. List them once at the top level, never repeated on each entry.
+  - **Policy `valuesinline`:** a policy's own settings, while they are few (a handful of keys such as `pipelineid`, `title` or a short `spec`).
+  - **Policy `values`:** a file under `updatecli/values.d/` (F2) when the same settings are reused by several compose files, including those under `updatecli-compose.d` (F7), or when the list is long enough to clutter the compose file.
+
+  The same applies to `secrets`, with one difference: secrets go only at the top level or in a policy's `secrets`, never in `valuesinline`, where they would be committed in plain text. Compose files have no inline form for secrets.
+- **Why:** a global file is written and read once, and Updatecli passes it to every policy; a policy's own `values` and `secrets` are appended after the global ones, so nothing is lost, and later files override earlier keys. Inline values keep a short entry readable in one place, without a file to open. A shared or long list in its own file is edited in one place and keeps the compose file a short table of contents.
+- **Check:**
+  - No file listed in every policy's `values` or `secrets` is missing from the top level lists.
+  - No two compose files repeat the same block of more than a few inline keys, which belongs in a values file.
+  - No `valuesinline` holds a long list (more than about ten lines) that would read better as a file.
+  - No `valuesinline` holds a token, password or other secret. The `local` entry keeps no values of its own (F4).
+- **Audit severity:** info; error for a secret in `valuesinline`.
+
 The SchemaStore patterns in this section were checked on 2026-11-30 against https://www.schemastore.org/api/json/catalog.json. If they change, update the **Why** lines and the checks.
 
 ## Writing manifests (M)

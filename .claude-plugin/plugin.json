@@ -1,6 +1,6 @@
 {
   "name": "updatecli",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Create, review and maintain Updatecli manifests that keep project dependencies up to date.",
   "author": { "name": "Updatecli Project" },
   "homepage": "https://www.updatecli.io",

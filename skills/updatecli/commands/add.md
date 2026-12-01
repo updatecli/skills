@@ -102,7 +102,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
    Every target must reach its pin: a target that matches nothing fails the run, and one that reports "nothing to change" while the pin is behind the latest accepted version reads the wrong value. Either the run shows the pending update, or the pin is already current. A skip from a version filter or an age minimum is expected (`commands/why.md` lists the causes). With an SCM, the dry run reads the files of the remote branch: a pin that is not pushed yet is not there, so say so rather than loosen the target. Check `git status` afterwards, since some crawlers run tools that rewrite lock files, and tell the user what changed.
 
-   `diff` needs network access and, for SCM backed runs, a token in the environment. If it fails only on authentication, report that and do not keep retrying.
+   `diff` needs network access and, for SCM backed runs, a token. Updatecli reads the token from the environment by itself, so run `diff` without looking for it first. If the run fails only on authentication, tell the user which variable to export (S2) and do not retry.
 
 ## Report
 

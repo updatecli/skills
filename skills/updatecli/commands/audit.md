@@ -8,7 +8,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
 2. **Validate.** Run `updatecli manifest validate` on the manifests, and `updatecli compose show` (or `updatecli manifest show -c <path>`) to confirm they render. Rendering errors come first in the report.
 
-3. **Dry run.** Run `updatecli compose diff --disable-changelog --disable-udash-report` (or `updatecli pipeline diff --disable-changelog --disable-udash-report -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects.
+3. **Dry run.** Run `updatecli compose diff --disable-changelog --disable-udash-report` (or `updatecli pipeline diff --disable-changelog --disable-udash-report -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects. Updatecli reads the token from the environment by itself, so do not look for it first. If the run fails only on authentication, list it under "Not checked" with the variable to export (S2) and do not retry.
 
 4. **Check each finding below.** Read the manifests themselves; do not rely only on CLI output.
 
@@ -77,7 +77,7 @@ Use this structure:
 <what diff would change today>
 
 ## Not checked
-<anything skipped, for example diff without a token>
+<anything skipped, for example a diff that failed on authentication>
 ```
 
 Severity: **error** (broken or unsafe), **warning** (works but will rot or mislead), **info** (improvement).

@@ -72,7 +72,7 @@ This command is for the user's own policies. To contribute a policy to github.co
 5. **Verify.** Run from the policy folder, and fix what fails:
    - `updatecli manifest validate --disable-templating -c updatecli.d` (M1).
    - `updatecli manifest show --config updatecli.d --values values.yaml --values testdata/values.yaml`, to read the rendered pipelines. For several providers, render each one too, adding `-i '{"scm":{"enabled":true,"kind":"<kind>"}}'`.
-   - `updatecli pipeline diff --disable-changelog --disable-udash-report --config updatecli.d --values values.yaml --values testdata/values.yaml`: the end to end dry run. It needs a token for the SCM it clones.
+   - `updatecli pipeline diff --disable-changelog --disable-udash-report --config updatecli.d --values values.yaml --values testdata/values.yaml`: the end to end dry run. It needs a token for the SCM it clones, which Updatecli reads from the environment by itself. Run it without looking for the token first, and if it fails only on authentication, tell the user which variable to export (S2).
    - The first `## <version>` of `CHANGELOG.md` matches `version` in `Policy.yaml`.
 
 6. **Publish**, only when the user asks: pushing publishes the policy to everyone who can read the registry, like `apply`.

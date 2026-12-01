@@ -80,6 +80,24 @@ policies:
           policy: scaffold
           monitor: active
 
+  # Installs and maintains a zizmor workflow that scans the GitHub workflows.
+  - name: Zizmor workflow
+    id: zizmor
+    policy: ghcr.io/updatecli/policies/zizmor/githubaction/scaffold:0.9.0@sha256:8e9864db4f9eed64be25ec24ead1570b7a28074ecbe4e5e6dccba8d2dbd3752a
+    valuesinline:
+      pipelineid: zizmor
+      config:
+        rules:
+          secrets-outside-env:
+            disable: true
+
+  # Installs and maintains a typos workflow that checks spelling.
+  - name: Typos workflow
+    id: typos
+    policy: ghcr.io/updatecli/policies/typos/githubaction:0.2.0@sha256:95dc62b5a9205df58c39f4070af488d74e757fcf9df4c99a9bd22ce8b95e1b11
+    valuesinline:
+      pipelineid: typos
+
   # Keeps the policy versions in this file up to date.
   - name: Updatecli policies
     id: updatecli

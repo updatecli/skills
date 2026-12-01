@@ -38,6 +38,7 @@ policies:
 
 Pin the tag *and* the digest: the tag for humans, the digest so a republished tag cannot change what runs. Ways to find the digest of a tag:
 
+- With Updatecli alone: `updatecli manifest pull <policy>:<version> --debug 2>&1 | grep -o -m1 'store/[0-9a-f]\{64\}' | sed 's|store/|sha256:|'`. Updatecli stores each pulled policy in a folder named after its digest, and only the debug output prints that folder.
 - `crane digest ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0`
 - `oras resolve ghcr.io/updatecli/policies/autodiscovery/golang:0.14.0`
 - `docker buildx imagetools inspect …` and read the `Digest` line

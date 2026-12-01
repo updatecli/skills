@@ -8,7 +8,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
 2. **Validate.** Run `updatecli manifest validate` on the manifests, and `updatecli compose show` (or `updatecli manifest show -c <path>`) to confirm they render. Rendering errors come first in the report.
 
-3. **Dry run.** Run `updatecli compose diff --disable-changelog` (or `updatecli pipeline diff --disable-changelog -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects.
+3. **Dry run.** Run `updatecli compose diff --disable-changelog --disable-udash-report` (or `updatecli pipeline diff --disable-changelog --disable-udash-report -c <path>`). Note pipelines that fail, and pipelines that would change something: those are pending updates, not defects.
 
 4. **Check each finding below.** Read the manifests themselves; do not rely only on CLI output.
 
@@ -41,7 +41,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
    - Age or cooldown settings: when they hold back every version, the pipeline skips; that is expected, not a failure.
 
    **Conventions**
-   - Check every convention listed in `references/conventions-checklist.md` with an audit severity, and use that severity. Before reporting a finding, read that convention's section in `references/conventions.md`, which holds its exceptions. Cite the convention id in the finding. Skip the "New autodiscovery configurations" area (A1 to A3), which applies to new configuration only, unless the user asked about them.
+   - Check every convention listed in `references/conventions-checklist.md` with an audit severity, and use that severity. Before reporting a finding, read that convention's section in `references/conventions.md`, which holds its exceptions. Cite the convention id in the finding. N3 and C2 are reported under Hygiene below; do not report them twice. Skip the "New autodiscovery configurations" area (A1 to A3), which applies to new configuration only, unless the user asked about them.
 
    **Labels**
    - Apply L1 and L2. Point out pipelines that track the user's own releases without a `release` label, and `monitor` values other than `active`.
@@ -50,6 +50,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
    - Duplicate pipelines updating the same file.
    - Versions that must match updated in separate pull requests, by hand written pipelines, by several crawlers, or by a policy and a local pipeline: suggest the grouping N3 gives for the case (`groups` on the crawler, one local pipeline with several targets, or a shared `pipelineid`).
    - A pin updated by two pipelines, such as a crawler and a local pipeline (warning, N3).
+   - CI jobs that run Updatecli without following C2, in a repository with a compose file: `updatecli pipeline` instead of `updatecli compose`, or a missing test, scheduled or `--existing-only` job (info). Without a compose file, suggest adding one (F3, F4) instead. Do not report the absence of `--disable-changelog` or `--disable-udash-report` there.
    - Nothing runs Updatecli: no CI job calls `updatecli` or `updatecli/updatecli-action`, so pins and pipelines go stale unnoticed. On GitHub, suggest the `updatecli/githubaction/scaffold` policy configured as in C1, with its workflows written locally the first time; elsewhere, a scheduled job running `updatecli compose apply`. Say that Updatecli may already run from outside the repository, and report it as info.
    - Missing `name` on pipelines, which gives unreadable pull request titles (N2).
    - Labels missing where the compose file filters by `--labels`.

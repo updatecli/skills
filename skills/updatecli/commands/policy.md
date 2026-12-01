@@ -72,7 +72,7 @@ This command is for the user's own policies. To contribute a policy to github.co
 5. **Verify.** Run from the policy folder, and fix what fails:
    - `updatecli manifest validate --disable-templating -c updatecli.d` (M1).
    - `updatecli manifest show --config updatecli.d --values values.yaml --values testdata/values.yaml`, to read the rendered pipelines. For several providers, render each one too, adding `-i '{"scm":{"enabled":true,"kind":"<kind>"}}'`.
-   - `updatecli pipeline diff --disable-changelog --config updatecli.d --values values.yaml --values testdata/values.yaml`: the end to end dry run. It needs a token for the SCM it clones.
+   - `updatecli pipeline diff --disable-changelog --disable-udash-report --config updatecli.d --values values.yaml --values testdata/values.yaml`: the end to end dry run. It needs a token for the SCM it clones.
    - The first `## <version>` of `CHANGELOG.md` matches `version` in `Policy.yaml`.
 
 6. **Publish**, only when the user asks: pushing publishes the policy to everyone who can read the registry, like `apply`.
@@ -89,7 +89,7 @@ This command is for the user's own policies. To contribute a policy to github.co
       ```
 
       The published tag is the `version` of `Policy.yaml`, whatever `--tag` says. A version already in the registry is left untouched, and Updatecli logs that it is already published. Bump the version instead of passing `--overwrite`: overwriting changes what every existing pin by tag runs.
-   3. Resolve the new digest (`references/policies.md`) and dry run the published policy: `updatecli pipeline diff --disable-changelog <registry>/<name>:<version>@sha256:<digest> -v testdata/values.yaml`.
+   3. Resolve the new digest (`references/policies.md`) and dry run the published policy: `updatecli pipeline diff --disable-changelog --disable-udash-report <registry>/<name>:<version>@sha256:<digest> -v testdata/values.yaml`.
    4. Show how to use it: a compose entry pinned by tag and digest, with an `id` and an equal `pipelineid` (P1, N1), kept current by `autodiscovery/updatecli` (P2).
 
    To publish from CI instead, run the same push in a job on the default branch, after a registry login, so every merged version bump is published.

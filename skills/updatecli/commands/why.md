@@ -13,14 +13,14 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 3. **Dry run only that pipeline.** Narrow the run, and skip changelogs:
 
    ```sh
-   updatecli compose diff --disable-changelog --only-policy-ids <policy id>
-   updatecli pipeline diff --disable-changelog -c <manifest> --pipeline-ids <pipelineid>
+   updatecli compose diff --disable-changelog --disable-udash-report --only-policy-ids <policy id>
+   updatecli pipeline diff --disable-changelog --disable-udash-report -c <manifest> --pipeline-ids <pipelineid>
    ```
 
    A policy entry without an `id` cannot be selected, and `--labels` does not narrow a compose run to one entry. Run that policy on its own instead, with the entry's values files and without the SCM values, so it reads the working tree and never clones:
 
    ```sh
-   updatecli pipeline diff --disable-changelog <policy>:<version>@sha256:<digest> -v <values file>
+   updatecli pipeline diff --disable-changelog --disable-udash-report <policy>:<version>@sha256:<digest> -v <values file>
    ```
 
    Look for the dependency in the output, and read the pipeline's result: changed, skipped, failed, or nothing to change. Some causes only show at debug level, such as the GitHub actions the crawler does not support: rerun with `--debug` only then, filter the output for the dependency, and quote only the lines that matter, with secrets masked.

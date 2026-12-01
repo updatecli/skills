@@ -28,6 +28,7 @@ One line per convention of `references/conventions.md`: what it asks, what to ch
 | L1 | `monitor: "active"` marks pipelines to watch closely | `monitor`, when present, is `active` | info for `passive`; warning for any other value |
 | L2 | `release: "<name>"` marks pipelines tied to an internal release | Pipelines tracking the user's own releases carry one consistent `release` label | info |
 | C1 | GitHub workflows come from the scaffold policy, when that loses nothing | A GitHub repository has a workflow running Updatecli, unless it runs elsewhere; never both `updatecli/githubaction/scaffold` and `updatecli/githubaction`; no hand written twin of a scaffolded workflow | error for both policies or two workflows running the same `compose apply`; info to suggest the scaffold |
+| C2 | CI runs `updatecli compose`, in a few jobs with distinct roles | With a compose file: CI uses `updatecli compose`, not `updatecli pipeline`; a test job (validate `--strict` when `updatecli/updatecli.d/` holds a manifest, then `compose diff`), a scheduled `compose apply` and a `compose apply --existing-only` job exist; label jobs where labels are used; a scaffolded test job is exempt from the validate step | info |
 | A1 | New autodiscovery configurations use `tracks` when versions follow semver | New configurations only | none |
 | A2 | New Python (pyproject) configurations use `tracks` for uv projects | New configurations only | none |
 | A3 | New autodiscovery configurations add a security updates entry | New configurations only | none |

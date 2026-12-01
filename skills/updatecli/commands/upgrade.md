@@ -17,7 +17,7 @@ Do not use `updatecli manifest upgrade`. In the latest release it loads no manif
 
 1. **Inventory.** Find every Updatecli entry point as `audit` does (step 1 of `commands/audit.md`), and every CI job, script or Makefile that runs `updatecli` or uses `updatecli/updatecli-action`.
 
-2. **Record the starting point.** Run `updatecli compose diff --disable-changelog` (or `updatecli pipeline diff --disable-changelog -c <path>`) and keep the run summary: the pipelines and their results. The upgrade must not change them.
+2. **Record the starting point.** Run `updatecli compose diff --disable-changelog --disable-udash-report` (or `updatecli pipeline diff --disable-changelog --disable-udash-report -c <path>`) and keep the run summary: the pipelines and their results. The upgrade must not change them.
 
 3. **Find what is deprecated.** No single command reports everything, so use all three:
    - `updatecli manifest validate --experimental --strict -c <manifest>` (with `-v` for its values files). It names deprecated keys and fails on them: `scmID`, `sourceID`, `depends_on`, `conditionids`, a top level `title`, camelCase transformers, `kind: github` or `kind: gitea` on an action.
@@ -35,7 +35,7 @@ Do not use `updatecli manifest upgrade`. In the latest release it loads no manif
    - Remove `commitmessage.title`. The commit title now comes from the target `name`: if the user relied on the title, rename the target instead.
    - A `json`, `toml` or `csv` resource without `engine` runs on the deprecated `dasel/v1`. Moving it to `engine: dasel/v3` also means rewriting its keys, since the selector syntax changed (`.version` becomes `version`) and `query` becomes `key`. Propose each rewrite and check with a dry run that the resource still reads the same value; leave it to the user when you cannot.
    - Rename `update-compose.yaml` to `updatecli-compose.yaml`, and update whatever runs it.
-   - Replace deprecated commands in CI: `updatecli diff` becomes `updatecli pipeline diff`, and so on. Pin `updatecli/updatecli-action` to a release, by tag and digest. When the workflows come from the `updatecli/githubaction/scaffold` policy, do not edit them: they are regenerated on its next run (C1).
+   - Replace deprecated commands in CI: `updatecli diff` and `updatecli apply` become `updatecli compose diff` and `updatecli compose apply` when the repository has a compose file (C2), `updatecli pipeline diff` and `updatecli pipeline apply` otherwise, and so on. Pin `updatecli/updatecli-action` to a release, by tag and digest. When the workflows come from the `updatecli/githubaction/scaffold` policy, do not edit them: they are regenerated on its next run (C1).
    - A deprecated form inside a published policy is fixed upstream: bump the pin to a release that no longer uses it.
 
 6. **Verify.** `updatecli manifest validate --experimental --strict` passes on every edited manifest, no deprecation `WARNING` remains in the dry run, and the dry run gives the same pipelines and results as in step 2. A difference is a regression unless the edit meant it, such as a policy bump that finds new updates: say which.

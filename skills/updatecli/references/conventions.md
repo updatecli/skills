@@ -389,8 +389,8 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
   - **Bootstrap the first workflows locally.** The compose entry only acts when something runs `updatecli compose apply`, and with no workflow yet nothing does. So, once the user agrees, also write the workflows straight away: run the policy by its reference, with the same pinned tag and digest and the same values as the compose entry, but without the repository's values files. The policy then keeps its default `scm.enabled: false`, so `apply` writes the files to the working tree and never clones, pushes or opens a pull request:
 
     ```sh
-    updatecli pipeline diff --disable-changelog ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:<version>@sha256:<digest> -i '{"gha":{"auth":"token"}}'
-    updatecli pipeline apply --disable-changelog ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:<version>@sha256:<digest> -i '{"gha":{"auth":"token"}}'
+    updatecli pipeline diff --disable-changelog --disable-udash-report ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:<version>@sha256:<digest> -i '{"gha":{"auth":"token"}}'
+    updatecli pipeline apply --disable-changelog --disable-udash-report ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:<version>@sha256:<digest> -i '{"gha":{"auth":"token"}}'
     ```
 
     Show the `diff` first, then run `apply` only when the user agrees. Passing `-v updatecli/values.d/scm.yaml` would enable the SCM and open a pull request instead. The user reviews and commits the files; the compose entry keeps them current from then on.
@@ -403,6 +403,28 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
   - The workflows run `updatecli compose`, so the repository needs an `updatecli-compose.yaml` (F3).
 - **Check:** a repository on GitHub has a workflow running `updatecli`, unless Updatecli runs it from elsewhere; the compose file never has both a `updatecli/githubaction/scaffold` and a `updatecli/githubaction` entry; scaffolded workflows have no hand written twin; repositories with hand written Updatecli workflows keep them current with `updatecli/githubaction`.
 - **Audit severity:** error when both policies are present or two workflows run the same `compose apply`; info to suggest the scaffold when the repository is on GitHub and no workflow runs Updatecli, or when it can reproduce the existing workflows exactly; nothing otherwise.
+
+### C2. CI runs `updatecli compose`, in a few jobs with distinct roles
+
+- **Applies to:** repositories with an `updatecli-compose.yaml`. A repository without one keeps running `updatecli pipeline` until it adds a compose file (F3, F4); suggest adding one, as info.
+- **Rule:** CI calls `updatecli compose`, never `updatecli pipeline`, and splits the work into jobs that each have one role:
+  1. **Test**, on every change to the Updatecli files, such as a pull request: validate the local manifests first, then dry run everything. Skip the validate step while `updatecli/updatecli.d/` holds no manifest, only `.gitkeep`, as in a setup made only of policies: `validate` then fails with `no Updatecli manifest detected`.
+
+     ```sh
+     updatecli manifest validate --strict -c updatecli/updatecli.d -v updatecli/values.d/scm.yaml
+     updatecli compose diff --disable-changelog
+     ```
+
+  2. **Scheduled apply**, every few days, weeks or months, as the project prefers: `updatecli compose apply`. It finds every update and opens the pull requests.
+  3. **Refresh**, on every change to the default branch: `updatecli compose apply --existing-only`. It updates and rebases the pull requests Updatecli already opened, and opens no new ones.
+  4. **Label jobs**, only where the project uses labels (L1, L2), on the trigger that fits them: `updatecli compose apply --labels monitor:active` more often than the scheduled apply, `updatecli compose apply --labels release:<name>` when that release is published.
+- **Why:** whoever maintains the Updatecli setup may not have the confidence, knowledge or permission to change the CI configuration. With `updatecli compose`, adding a pipeline is a change to `updatecli-compose.yaml` or `updatecli/updatecli.d/`, never to CI. `manifest validate` takes seconds and catches a broken manifest before the slower `compose diff`, which renders and runs every pipeline. The first scheduled run can open many pull requests, since it finds every pending update at once. The refresh job keeps those pull requests ready to merge as the branch moves, without waiting for the next scheduled run.
+- **Watch for:**
+  - `manifest validate` does not read compose files, so point it at the local manifests and their values file, as above. Published policies are checked by `compose diff`, not by `validate`.
+  - CI keeps changelogs on the jobs that open pull requests, and keeps Udash reports. `--disable-changelog` suits the test job, which only runs `diff` and reads no changelog; `--disable-udash-report` is for the agent's own runs only.
+  - The scaffold policy (C1) provides the scheduled apply (`updatecli.yaml`), the refresh and `monitor:active` jobs (the matrix of `updatecli_update.yaml`), and a test job (`updatecli_test.yaml`) that runs `compose diff` without validating first. A scaffolded test job is exempt from the validate step until the scaffold adds it: a hand edit would be reverted on its next run.
+- **Check:** in a repository with a compose file, every CI job that runs Updatecli uses `updatecli compose`; a test job, a scheduled `compose apply` and a `compose apply --existing-only` job exist; a hand written test job runs `manifest validate --strict` before `compose diff` when `updatecli/updatecli.d/` holds a manifest.
+- **Audit severity:** info.
 
 ## New autodiscovery configurations (A)
 

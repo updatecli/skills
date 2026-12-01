@@ -98,7 +98,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
 7. **Verify.** Run, in order, and fix what fails:
    - `updatecli manifest validate --disable-templating -c <file>` on each manifest you wrote (M1).
    - `updatecli compose show`, to check the new pipeline renders and nothing else changed.
-   - A dry run of the new cover only: `updatecli compose diff --disable-changelog --only-policy-ids <id>` for a policy entry, or `updatecli compose diff --disable-changelog --only-policy-ids local --pipeline-ids <pipelineid>` for a local pipeline.
+   - A dry run of the new cover only: `updatecli compose diff --disable-changelog --disable-udash-report --only-policy-ids <id>` for a policy entry, or `updatecli compose diff --disable-changelog --disable-udash-report --only-policy-ids local --pipeline-ids <pipelineid>` for a local pipeline.
 
    Every target must reach its pin: a target that matches nothing fails the run, and one that reports "nothing to change" while the pin is behind the latest accepted version reads the wrong value. Either the run shows the pending update, or the pin is already current. A skip from a version filter or an age minimum is expected (`commands/why.md` lists the causes). With an SCM, the dry run reads the files of the remote branch: a pin that is not pushed yet is not there, so say so rather than loosen the target. Check `git status` afterwards, since some crawlers run tools that rewrite lock files, and tell the user what changed.
 

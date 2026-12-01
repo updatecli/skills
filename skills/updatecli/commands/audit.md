@@ -48,7 +48,8 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
    **Hygiene**
    - Duplicate pipelines updating the same file.
-   - Hand written pipelines that read the same source, or update versions that must match, in separate pull requests: suggest one pipeline with several targets, or a shared `pipelineid` (N3).
+   - Versions that must match updated in separate pull requests, by hand written pipelines, by several crawlers, or by a policy and a local pipeline: suggest the grouping N3 gives for the case (`groups` on the crawler, one local pipeline with several targets, or a shared `pipelineid`).
+   - A pin updated by two pipelines, such as a crawler and a local pipeline (warning, N3).
    - Nothing runs Updatecli: no CI job calls `updatecli` or `updatecli/updatecli-action`, so pins and pipelines go stale unnoticed. On GitHub, suggest the `updatecli/githubaction/scaffold` policy configured as in C1, with its workflows written locally the first time; elsewhere, a scheduled job running `updatecli compose apply`. Say that Updatecli may already run from outside the repository, and report it as info.
    - Missing `name` on pipelines, which gives unreadable pull request titles (N2).
    - Labels missing where the compose file filters by `--labels`.

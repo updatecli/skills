@@ -20,6 +20,7 @@ Add writes the cover, validates it and dry runs it. It never runs `apply`, and i
 4. **Pick the cover.** Prefer a published policy (P3); say which you picked and why in one line.
    - Files a crawler reads (`references/autodiscovery.md`) are covered by its `autodiscovery/<name>` policy. Other pins are in `references/update-scenarios.md`, which names the policy or the local pipeline for each. Check `references/policies-catalogue.md` for a newer policy that fits.
    - Write a local pipeline when no policy covers the pin, when the policy covers only part of it (such as `golang/version`, which only reads a job named `build`), or when the user prefers to maintain it themselves.
+   - When the pins must move together and a policy or crawler covers only some of them, write one local pipeline for all of them rather than the policy plus a local pipeline, which would split one change across two pull requests and two manifests (N3). Take those pins away from the crawler or policy entry already in place, so nothing updates them twice. For pins one crawler finds, use its `groups` setting instead.
    - Ask only what you cannot infer: where the new version comes from, when the pin does not say (the tool's GitHub repository is the usual source), and which versions to accept, when the current pin suggests a limit, such as a major version the project stays on.
 
 5. **Write a policy entry.** Add it to `updatecli-compose.yaml`, or to the included compose file of its ecosystem (F7), following `commands/init.md` steps 4 and 5:

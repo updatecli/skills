@@ -6,6 +6,15 @@ A file is a **pipeline manifest** when it has at least one of the top level keys
 
 Conventions are grouped by area. An id is the area letter followed by a number counted within that area, such as F2 or S1. Ids are stable: cite them in findings and reviews, never renumber them, and give a new convention the next number of its area.
 
+## Who the conventions serve
+
+The conventions weigh the needs of two people:
+
+- The **reviewer** merges the pull requests Updatecli opens. They want few, coherent pull requests, and a repository that never sits half updated between two merges.
+- The **maintainer** keeps the Updatecli setup itself working. They want as few manifests as possible to write, read and keep current.
+
+When their needs conflict, the reviewer wins, at the cost of a few small manifests at most: one local pipeline that keeps versions that must match in one pull request is worth writing (N3). Never trade many manifests for fewer pull requests, and never add a manifest that saves the reviewer nothing.
+
 ## File layout (F)
 
 ### F1. Pipeline manifests live under a directory named `updatecli.d`
@@ -149,6 +158,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   | Setting | Needs Updatecli |
   |---------|-----------------|
   | `tracks` (A1, A2) | 0.125.0 |
+| `groups` on a crawler (N3) | 0.125.0 |
   | `vulnerability` on `golang/gomod` or `npm` (A3) | 0.122.0 |
   | `vulnerability` on `maven` (A3) | 0.124.0 |
   | `vulnerability` on `pyproject` (A3) | 0.125.0 |
@@ -173,21 +183,35 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 - **Check:** every hand written pipeline `name` matches `^[a-z]+(\([a-z0-9.-]+\))?: .+`.
 - **Audit severity:** info.
 
-### N3. Hand written pipelines that must change together share a pull request
+### N3. Versions that must change together land in one pull request
 
-- **Rule:** when several hand written pipelines update things that must change together, make them land in one pull request:
-  - if they read the same source, merge them into one pipeline with one source and several targets;
-  - otherwise give them the same `pipelineid`, with identical `scms` and `actions` settings, and put them in a folder named after it (F6).
+- **Rule:** when several pins must change together, make them land in one pull request, with as few manifests as possible. Pick the first case that fits:
+  - **Pins one crawler finds:** group them with the crawler's `groups` setting, which gives the pipelines of a group one shared pipeline id, so one pull request per group (Updatecli 0.125.0, M2), or with `groupby: all` when every dependency of the crawler should move together. For a published policy, pass `groups` in `valuesinline.spec`.
 
-  The shared `pipelineid` follows N1's character rules (kebab-case, no `/` or `_`). Typical case: the Go version in `go.mod`, in `actions/setup-go` steps and in a `golang` base image, where updating one without the others breaks the build.
-- **Why:** pipelines with the same `pipelineid` and SCM settings use the same working branch, so they update one pull request; Updatecli merges each pipeline's report into its description. Reviewers then see the whole change, and the repository never sits half updated between two merges.
+    ```yaml
+    groups:
+      - name: aws
+        only:
+          - modules:
+              "github.com/aws/*": ""
+    ```
+
+  - **Pins split across crawlers, or between a crawler and files no crawler reads:** write one local pipeline with one source and a target per pin, and take those pins away from the crawlers so nothing updates them twice. For the Go version, set `onlygomodule: true` on the `golang` crawler; for a Docker image, list it in the `dockerfile` crawler's `ignore` under `images`.
+  - **Hand written pipelines that read the same source:** merge them into one pipeline with several targets.
+  - **Otherwise:** give the pipelines the same `pipelineid`, with identical `scms` and `actions` settings, and put them in a folder named after it (F6).
+
+  The shared `pipelineid` follows N1's character rules (kebab-case, no `/` or `_`). Typical case: the Go version in `go.mod`, in `actions/setup-go` steps and in a `golang` base image, where updating one without the others breaks the build. Two crawlers and a policy would open three pull requests that must be merged together; one local pipeline with three targets opens one.
+- **Why:** one small manifest costs the maintainer little, while pull requests that must be merged together leave the repository broken between two merges, and none of them can be merged or reverted alone (see "Who the conventions serve"). Pipelines with the same `pipelineid` and SCM settings use the same working branch, so they update one pull request, and Updatecli merges each pipeline's report into its description.
+- **Watch for:**
+  - On the `golang` crawler, an `ignore` rule that lists only `goversion` also drops every module (seen with Updatecli v0.125.0). Use `onlygomodule: true` to leave only the Go version out.
+  - A dependency belongs to the first group it matches; dependencies matching no group follow `groupby`. WASM crawler plugins do not support `groups`.
+  - Next to each exclusion, add a comment naming the local pipeline that now updates the pin.
 - **Do not group:**
-  - pipelines just to have fewer pull requests when their changes are independent: one blocked update would hold back the others, and none can be merged or reverted alone;
+  - pins just to have fewer pull requests when their changes are independent: one blocked update would hold back the others, and none can be merged or reverted alone;
   - pipelines across tracks (A1, A2), or a security update with routine ones (A3);
-  - autodiscovery results: use the crawler's `groupby` instead;
   - policy entries, which keep distinct `pipelineid` values (N1).
-- **Check:** pipelines sharing a `pipelineid` have identical `scms` and `actions` settings and live in one folder named after it.
-- **Audit severity:** info. Suggest grouping when two or more hand written pipelines read the same source, or update versions that must match (the same tool or toolchain in different files), and say what the user gives up. Never suggest it only to reduce the number of pull requests.
+- **Check:** no pin is updated by two pipelines; pipelines sharing a `pipelineid` have identical `scms` and `actions` settings and live in one folder named after it.
+- **Audit severity:** warning for a pin updated by two pipelines; info otherwise. Suggest grouping when pins that must match (the same tool or toolchain in different files) are updated in separate pull requests, and say what the user gives up. Never suggest it only to reduce the number of pull requests.
 
 ## Policies (P)
 
@@ -219,12 +243,17 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 - **Check:** a compose file that uses published policies also has an `autodiscovery/updatecli` entry covering it, and its included files, if any, are covered by one too.
 - **Audit severity:** warning.
 
-### P3. Prefer published policies, from the `autodiscovery/*` family
+### P3. Prefer published policies, then crawlers, then hand written pipelines
 
-- **Rule:** cover an ecosystem with a published policy from `references/policies-catalogue.md` rather than a hand written pipeline, unless the user prefers to maintain their own. Where both exist, prefer `autodiscovery/<name>` over the older `<name>/autodiscovery`.
-- **Why:** published policies are maintained upstream, which leaves the repository only a pinned reference to keep current (P2). The `autodiscovery/*` family is the maintained one.
-- **Check:** each ecosystem detected in the repository is covered by a published policy, or by local pipelines on purpose; no older `<name>/autodiscovery` policy is used where an `autodiscovery/<name>` one exists.
-- **Audit severity:** info. Hand written pipelines kept on purpose are never a defect.
+- **Rule:** cover a dependency with the first option that works, in this order:
+  1. a published policy from `references/policies-catalogue.md`, preferring `autodiscovery/<name>` over the older `<name>/autodiscovery` where both exist;
+  2. an autodiscovery crawler in a local manifest, when no policy exposes the settings the repository needs;
+  3. a hand written declarative pipeline, with its own sources and targets.
+
+  Move down the list only when the option above would split versions that must match across pull requests (N3), or when the user prefers to maintain their own pipelines.
+- **Why:** each step down costs the maintainer more (see "Who the conventions serve"). A published policy is maintained upstream and leaves only a pinned reference to keep current (P2). A crawler keeps finding new dependencies, but its settings are the repository's to maintain. A declarative pipeline must be edited for every new pin. The `autodiscovery/*` family is the maintained one. Moving down for N3 costs one small manifest and spares the reviewer pull requests that must be merged together.
+- **Check:** each ecosystem detected in the repository is covered by a published policy, or by local manifests for N3 or on purpose; no older `<name>/autodiscovery` policy is used where an `autodiscovery/<name>` one exists.
+- **Audit severity:** info. Local manifests kept on purpose or for N3 are never a defect.
 
 ## Git hosting (S)
 

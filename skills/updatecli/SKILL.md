@@ -42,7 +42,8 @@ Load only what the task needs:
 - `references/policies.md`: choosing, configuring and pinning published policies.
 - `references/policies-catalogue.md`: every published policy with a recent version. A synced copy of the upstream catalogue; never edit it by hand.
 - `references/deprecations.adoc`: every deprecated Updatecli command, key and value, with what to write instead. A synced copy of the Updatecli deprecations page; never edit it by hand.
-- `references/conventions.md`: where each kind of file goes, and why. Read it before writing or moving any Updatecli file.
+- `references/conventions-checklist.md`: one line per convention, with its check and audit severity. Start here to find which conventions apply.
+- `references/conventions.md`: each convention in full, with its reason and exceptions. Read the section of every convention that applies before writing or moving an Updatecli file, or before reporting a finding against it; each starts with a heading such as `### F2.`.
 
 ## Shared rules
 

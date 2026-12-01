@@ -8,6 +8,8 @@ Add writes the cover, validates it and dry runs it. It never runs `apply`, and i
 
 ## Steps
 
+Read the sections of `references/conventions.md` for the conventions each step cites, not the whole file.
+
 1. **Check the starting point.** Add extends an existing setup. If the repository has no `updatecli-compose.yaml`, follow `commands/init.md` instead, and say so: it detects the other ecosystems too. If it has Updatecli files but no compose file, write the cover where its existing files are, and suggest `audit`.
 
 2. **Find where it is pinned.** Search the repository for the dependency, and list each file and line that pins its version. Look beyond the obvious file: the same tool is often pinned in a workflow, a Dockerfile `ARG`, a Makefile and the README at once, and all of them should move together. If nothing pins it, say so and ask where it should be pinned: there is nothing to update yet.

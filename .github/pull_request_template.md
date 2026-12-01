@@ -10,6 +10,7 @@ To test this pull request, you can run the following commands:
 
 ```shell
 sh scripts/check-portability.sh
+sh scripts/check-conventions.sh
 ```
 
 <!-- Then ask an agent with this skill installed to "set up Updatecli in this repository" (init) or "audit my Updatecli configuration" (audit) -->
@@ -30,7 +31,7 @@ updatecli compose diff --disable-changelog
 
 ### Checklist
 
-- [ ] `sh scripts/check-portability.sh` prints `portability: ok`.
+- [ ] `sh scripts/check-portability.sh` prints `portability: ok`, and `sh scripts/check-conventions.sh` prints `conventions: ok`.
 - [ ] I checked claims about Updatecli against the CLI, the JSON schemas or the Updatecli source.
 - [ ] <!-- If applicable,--> `init` writes files that follow the conventions and pass `updatecli manifest validate`, and `audit` cites the right convention ids.
 - [ ] <!-- If applicable,--> New conventions take the next free id of their area; no id is renumbered or reused.

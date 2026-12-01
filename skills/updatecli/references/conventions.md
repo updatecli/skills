@@ -1,6 +1,6 @@
 # Conventions
 
-`init` follows these when writing files and `audit` checks them when reviewing, except where a convention says otherwise. Cite a convention by its id in findings, for example "F2: `updatecli.d/values.yaml` is a values file".
+`init` follows these when writing files and `audit` checks them when reviewing, except where a convention says otherwise. `references/conventions-checklist.md` lists every convention in one line, with its check and audit severity; keep it in step with this file. Cite a convention by its id in findings, for example "F2: `updatecli.d/values.yaml` is a values file".
 
 A file is a **pipeline manifest** when it has at least one of the top level keys `sources`, `conditions`, `targets` or `autodiscovery`. A `.tpl` file (see M1) is always treated as a pipeline manifest, since it may not parse before rendering. A file whose name starts with `_` is a **partial**: Updatecli merges it into every manifest of the same directory, so it may hold only `scms` or `actions`.
 

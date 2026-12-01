@@ -18,12 +18,14 @@ CLAUDE.md                # imports AGENTS.md for Claude Code
 .claude-plugin/          # Claude Code plugin and marketplace metadata
 scripts/
 ├── check-portability.sh # checks the skill uses only the Agent Skills format
+├── check-conventions.sh # checks the conventions checklist matches conventions.md
 └── test-fixtures.sh     # runs the fixtures under tests/
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
 ├── commands/            # one file per command: init.md, audit.md, add.md, upgrade.md, why.md
 └── references/          # loaded on demand by the commands
     ├── conventions.md   # the conventions init applies and audit checks
+    ├── conventions-checklist.md   # one line per convention: check and severity
     ├── update-scenarios.md
     ├── autodiscovery.md
     ├── policies.md
@@ -51,7 +53,8 @@ Most contributions add or refine a convention in `references/conventions.md`.
    - **Why:** the reason, so an agent can apply the rule to cases it does not list.
    - **Check:** what `audit` looks for, concrete enough to check mechanically.
    - **Audit severity:** `error`, `warning` or `info`.
-4. Reference the id from `commands/init.md` where `init` should apply it, and from `commands/audit.md` when the generic convention check is not enough.
+4. Add a row for it to `references/conventions-checklist.md`, in the same order as `conventions.md`, with a one-line check and its severity. Agents read the checklist first, so a convention without a row is easy to miss; `sh scripts/check-conventions.sh` checks that both files list the same ids.
+5. Reference the id from `commands/init.md` where `init` should apply it, and from `commands/audit.md` when the generic convention check is not enough.
 
 ### Commands
 
@@ -84,10 +87,11 @@ Fix errors in them upstream.
 
 ## Trying a change
 
-Check that the skill still uses only the Agent Skills format:
+Check that the skill still uses only the Agent Skills format, and that the conventions checklist matches `conventions.md`:
 
 ```sh
 sh scripts/check-portability.sh
+sh scripts/check-conventions.sh
 ```
 
 Then load the skill from your checkout in an agent: link or copy `skills/updatecli` into the folder where your agent looks for skills. In Claude Code, load the plugin without installing it:

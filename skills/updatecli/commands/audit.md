@@ -41,7 +41,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
    - Age or cooldown settings: when they hold back every version, the pipeline skips; that is expected, not a failure.
 
    **Conventions**
-   - Check every convention in `references/conventions.md` that has an audit severity, and use that severity. Cite the convention id in the finding. Skip the "New autodiscovery configurations" area (A1 to A3), which applies to new configuration only, unless the user asked about them.
+   - Check every convention listed in `references/conventions-checklist.md` with an audit severity, and use that severity. Before reporting a finding, read that convention's section in `references/conventions.md`, which holds its exceptions. Cite the convention id in the finding. Skip the "New autodiscovery configurations" area (A1 to A3), which applies to new configuration only, unless the user asked about them.
 
    **Labels**
    - Apply L1 and L2. Point out pipelines that track the user's own releases without a `release` label, and `monitor` values other than `active`.

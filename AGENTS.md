@@ -17,13 +17,14 @@ Packaging for a specific agent lives outside `skills/updatecli/`, such as `.clau
 
 ## Check before you finish
 
-Run the portability check from the repository root. It must print `portability: ok`:
+Run both checks from the repository root. They must print `portability: ok` and `conventions: ok`:
 
 ```sh
 sh scripts/check-portability.sh
+sh scripts/check-conventions.sh
 ```
 
-It checks the frontmatter fields and looks for the client-specific syntax listed above. Passing it is necessary, not sufficient: also reread your change against the rules above.
+The first checks the frontmatter fields and looks for the client-specific syntax listed above. The second checks that `references/conventions-checklist.md` lists every convention of `references/conventions.md`; a new or retired convention changes both files. Passing both is necessary, not sufficient: also reread your change against the rules above.
 
 ## Other rules
 

@@ -46,15 +46,16 @@ updatecli/               # its local pipelines and values
 
 Most contributions add or refine a convention in `references/conventions.md`.
 
-1. Pick the area by its letter: file layout (F), writing manifests (M), naming (N), policies (P), Git hosting (S), labels (L), continuous integration (C), new autodiscovery configurations (A).
-2. Give it the next free number in that area. Ids are cited in audit findings and in other people's reviews, so never renumber or reuse one. To retire a convention, say so in place and keep its id.
-3. Follow the shape of the others:
+1. Check that it fits the existing ones. Read every row of `references/conventions-checklist.md`, and the full section of any convention yours touches, as well as what the commands tell the agent to write. A new rule must not contradict any of them. If two must overlap, settle it in the same change: write the exception into one of them, and cite the other by id.
+2. Pick the area by its letter: file layout (F), writing manifests (M), naming (N), policies (P), Git hosting (S), labels (L), continuous integration (C), new autodiscovery configurations (A).
+3. Give it the next free number in that area. Ids are cited in audit findings and in other people's reviews, so never renumber or reuse one. To retire a convention, say so in place and keep its id.
+4. Follow the shape of the others:
    - **Rule:** what to do, with an example when it helps.
    - **Why:** the reason, so an agent can apply the rule to cases it does not list.
    - **Check:** what `audit` looks for, concrete enough to check mechanically.
    - **Audit severity:** `error`, `warning` or `info`.
-4. Add a row for it to `references/conventions-checklist.md`, in the same order as `conventions.md`, with a one-line check and its severity. Agents read the checklist first, so a convention without a row is easy to miss; `sh scripts/check-conventions.sh` checks that both files list the same ids.
-5. Reference the id from `commands/init.md` where `init` should apply it, and from `commands/audit.md` when the generic convention check is not enough.
+5. Add a row for it to `references/conventions-checklist.md`, in the same order as `conventions.md`, with a one-line check and its severity. Agents read the checklist first, so a convention without a row is easy to miss; `sh scripts/check-conventions.sh` checks that both files list the same ids.
+6. Reference the id from `commands/init.md` where `init` should apply it, and from `commands/audit.md` when the generic convention check is not enough.
 
 ### Commands
 

@@ -30,6 +30,7 @@ The first checks the frontmatter fields and looks for the client-specific syntax
 
 - Never edit `skills/updatecli/references/policies-catalogue.md`, `skills/updatecli/references/deprecations.adoc` or `skills/updatecli/references/schemas/`: Updatecli pipelines sync them from upstream.
 - Convention ids (F1, M2, …) are stable. Never renumber or reuse one; a new convention takes the next number of its area.
+- Before adding or changing a convention, read every row of `skills/updatecli/references/conventions-checklist.md`, and the full section of any convention it touches. A new rule must not contradict an existing one, nor what a command tells the agent to write. If two must overlap, settle it in the same change: write the exception into one of them, and cite the other by id.
 - Verify claims about Updatecli against the CLI, the JSON schemas or the Updatecli source before writing them.
 - Commits carry no AI attribution: never add a `Co-Authored-By`, `Signed-off-by` or any other trailer naming an AI agent or model. Sign off with the maintainer's own identity (`git commit -s`). AI is a tool, and the maintainer who commits is responsible for the change.
 - A release bumps the version in both `.claude-plugin/plugin.json` and the `metadata.version` field of `SKILL.md`, to the same value.

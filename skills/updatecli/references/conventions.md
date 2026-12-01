@@ -158,7 +158,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   | Setting | Needs Updatecli |
   |---------|-----------------|
   | `tracks` (A1, A2) | 0.125.0 |
-| `groups` on a crawler (N3) | 0.125.0 |
+  | `groups` on a crawler (N3, N4) | 0.125.0 |
   | `vulnerability` on `golang/gomod` or `npm` (A3) | 0.122.0 |
   | `vulnerability` on `maven` (A3) | 0.124.0 |
   | `vulnerability` on `pyproject` (A3) | 0.125.0 |
@@ -207,11 +207,48 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   - A dependency belongs to the first group it matches; dependencies matching no group follow `groupby`. WASM crawler plugins do not support `groups`.
   - Next to each exclusion, add a comment naming the local pipeline that now updates the pin.
 - **Do not group:**
-  - pins just to have fewer pull requests when their changes are independent: one blocked update would hold back the others, and none can be merged or reverted alone;
+  - pins just to have fewer pull requests when their changes are independent: one blocked update would hold back the others, and none can be merged or reverted alone. Dependencies of one family are the exception (N4);
   - pipelines across tracks (A1, A2), or a security update with routine ones (A3);
   - policy entries, which keep distinct `pipelineid` values (N1).
 - **Check:** no pin is updated by two pipelines; pipelines sharing a `pipelineid` have identical `scms` and `actions` settings and live in one folder named after it.
-- **Audit severity:** warning for a pin updated by two pipelines; info otherwise. Suggest grouping when pins that must match (the same tool or toolchain in different files) are updated in separate pull requests, and say what the user gives up. Never suggest it only to reduce the number of pull requests.
+- **Audit severity:** warning for a pin updated by two pipelines; info otherwise. Suggest grouping when pins that must match (the same tool or toolchain in different files) are updated in separate pull requests, and say what the user gives up. Never suggest it only to reduce the number of pull requests, except for dependencies of one family (N4).
+
+### N4. Related dependencies may share a group
+
+- **Rule:** on a crawler, you may group dependencies that come from one project or vendor and are usually released together, such as `github.com/aws/aws-sdk-go-v2/*`, `k8s.io/*` or `@angular/*`, or that depend on each other, such as Masterminds `sprig` and `semver`. Use the crawler's `groups` setting (Updatecli 0.125.0, M2) and keep `groupby: individual` for the other dependencies. Name each group after its family, and add a comment saying why its members belong together. For a published policy, pass `groups` in `valuesinline.spec`:
+
+  ```yaml
+  - name: Go modules
+    id: golang
+    policy: ghcr.io/updatecli/policies/autodiscovery/golang:<version>@sha256:<digest>
+    valuesinline:
+      pipelineid: golang
+      groupby: individual
+      spec:
+        # The Go version is updated by a local pipeline (N3)
+        onlygomodule: true
+        groups:
+          # sprig depends on semver
+          - name: masterminds
+            only:
+              - modules:
+                  "github.com/Masterminds/*": ""
+          # GitHub API client
+          - name: github-api
+            only:
+              - modules:
+                  "github.com/shurcooL/githubv4": ""
+                  "golang.org/x/oauth2": ""
+  ```
+
+- **Why:** one pull request per family is still easy to review and to revert, and replaces several that touch the same lines of `go.sum` or the lock file, so each merge stops forcing the others to rebase. Unrelated dependencies keep their own pull requests, so one blocked update does not hold back the rest (N3).
+- **Watch for:**
+  - With `tracks` (A1), Updatecli opens one pull request per group and per track, so a family's patch and minor updates still arrive apart.
+  - A group's `only` rules are combined with the crawler's own `only`, so a group cannot reach files the crawler leaves out. The rules N3 lists also apply: a dependency belongs to the first group it matches, and WASM crawler plugins do not support `groups`.
+  - Any one member can block a group: an update that breaks the build holds back the whole family. Keep groups small, and split a group whose updates keep failing.
+  - Never group security updates with routine ones (A3).
+- **Check:** each group's rules match one project, vendor or chain of dependencies; no group mixes unrelated dependencies.
+- **Audit severity:** info. Suggest a group when several pull requests come from one family under one crawler; never suggest one for unrelated dependencies.
 
 ## Policies (P)
 

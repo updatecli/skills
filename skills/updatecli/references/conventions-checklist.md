@@ -19,6 +19,7 @@ One line per convention of `references/conventions.md`: what it asks, what to ch
 | N1 | A policy entry's `id` and `pipelineid` are the same kebab-case name | Every entry but `local` has an `id` matching `^[a-z0-9]+(-[a-z0-9]+)*$` and an equal `valuesinline.pipelineid`, unique across compose files | warning for a missing, duplicated or `/` `pipelineid`; info otherwise |
 | N2 | Pipeline names follow conventional commits | Every hand written `name` matches `^[a-z]+(\([a-z0-9.-]+\))?: .+` | info |
 | N3 | Versions that must change together land in one pull request | No pin is updated by two pipelines; pins that must match are not split across pull requests; a shared `pipelineid` has identical `scms` and `actions`, in one folder | warning for a pin updated twice; info otherwise |
+| N4 | Related dependencies may share a group | Each crawler group matches one project, vendor or chain of dependencies; no group mixes unrelated dependencies | info |
 | P1 | Policies are pinned by tag and digest | Every `policy:` has a tag and an `@sha256:` digest | warning |
 | P2 | The compose file keeps its own policies up to date | An `autodiscovery/updatecli` entry covers the compose file and every included one | warning |
 | P3 | Prefer published policies, then crawlers, then hand written pipelines | Each detected ecosystem is covered by a policy, or by local manifests for N3 or on purpose; no `<name>/autodiscovery` where `autodiscovery/<name>` exists | info |

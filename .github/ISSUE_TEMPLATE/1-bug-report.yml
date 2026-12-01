@@ -17,6 +17,7 @@ body:
       - init
       - audit
       - add
+      - policy
       - upgrade
       - why
       - Something else (fix a failing pipeline, explain a manifest)

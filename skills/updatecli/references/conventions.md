@@ -2,7 +2,7 @@
 
 `init` follows these when writing files and `audit` checks them when reviewing, except where a convention says otherwise. `references/conventions-checklist.md` lists every convention in one line, with its check and audit severity; keep it in step with this file. Cite a convention by its id in findings, for example "F2: `updatecli.d/values.yaml` is a values file".
 
-A file is a **pipeline manifest** when it has at least one of the top level keys `sources`, `conditions`, `targets` or `autodiscovery`. A `.tpl` file (see M1) is always treated as a pipeline manifest, since it may not parse before rendering. A file whose name starts with `_` is a **partial**: Updatecli merges it into every manifest of the same directory, so it may hold only `scms` or `actions`.
+A file is a **pipeline manifest** when it has at least one of the top level keys `sources`, `conditions`, `targets` or `autodiscovery`. A `.tpl` file (see M1) is always treated as a pipeline manifest, since it may not parse before rendering. A file whose name starts with `_` is a **partial**: Updatecli merges it into every manifest of the same directory, so it holds only top level keys that every one of them shares, such as `scms`, `actions` or `labels`, never `sources`, `conditions` or `targets`.
 
 Conventions are grouped by area. An id is the area letter followed by a number counted within that area, such as F2 or S1. Ids are stable: cite them in findings and reviews, never renumber them, and give a new convention the next number of its area.
 
@@ -279,7 +279,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
   Any other setting also goes under `scm`, named exactly as the field of that provider's `scms.<id>.spec` (for example `user`, `email`, `username`, `commitusingapi`, `url`), so it can be passed straight through. Never put `token` itself in the file; that is what `env_token` is for.
 
-  Manifests that run against several repositories or providers, such as published policies or an organisation's shared pipelines, read these values in the shape below. A pipeline for one repository names its provider directly instead and reads only the other keys (S3). Either way, keep manifests valid YAML before templating (M1):
+  Manifests that run against several providers, such as the policies of github.com/updatecli/policies, a policy whose author chose to support several providers, or an organisation's shared pipelines, read these values in the shape below. A pipeline for one repository, or a policy written for one provider, names its provider directly instead and reads only the other keys (S3). Either way, keep manifests valid YAML before templating (M1):
 
   ```yaml
   # {{ if .scm.enabled }}
@@ -330,7 +330,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 - **Check:** no manifest or values file sets `token` for a `github`, `githubsearch`, `gitea` or `azuredevops` SCM, or for a GitHub resource such as `githubrelease`; `scm.env_token` is set only when `scm.kind` is a provider without environment support. This table reflects the code of Updatecli v0.125.0 (`pkg/plugins/scms`); check it again when that version changes.
 - **Audit severity:** warning.
 
-### S3. Pipelines for one repository name their git provider directly
+### S3. Pipelines for one repository, and policies for one provider, name their git provider directly
 
 - **Rule:** a hand written pipeline that only updates its own repository, such as one under the `local` entry (F4), writes its provider as a literal: `kind: github` on the SCM and `kind: github/pullrequest` on the action (`gitlab/mergerequest` for GitLab). It does not read `.scm.kind`, and does not wrap `scms`, `actions` or `scmid` in `{{ if .scm.enabled }}`. It still reads `owner`, `repository`, `branch` and the other provider fields from `updatecli/values.d/scm.yaml` (S1), which keeps `enabled` and `kind` for the published policies.
 
@@ -353,9 +353,9 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
       scmid: default
   ```
 
-  Keep `.scm.kind` and `.scm.enabled` for manifests that run against several repositories or providers: published policies, and a repository that maintains Updatecli pipelines for an organisation.
+  Keep `.scm.kind` and `.scm.enabled` for manifests that run against several providers: the policies of github.com/updatecli/policies, which follow that repository's rules, the user's own policies when their author chose to support several providers (see `commands/policy.md`), and an organisation's shared pipelines.
 - **Why:** a repository has one git provider, so a pipeline that only touches it never switches provider. Templating the kind and toggling the SCM add conditionals that hide what the pipeline does: a reviewer has to render it to read it. Moving to another provider is rare, and then means changing two literal lines. What is given up: `scm.enabled: false` no longer turns the SCM off for these pipelines, so they always clone the repository; `diff` still never pushes or opens a pull request.
-- **Check:** a pipeline under the `local` entry, or any pipeline whose `scms` point at the repository itself, uses neither `.scm.kind` nor `.scm.enabled`. A repository that holds `Policy.yaml` files, or pipelines whose SCM targets other repositories, is exempt.
+- **Check:** a pipeline under the `local` entry, or any pipeline whose `scms` point at the repository itself, uses neither `.scm.kind` nor `.scm.enabled`. A policy that reads `.scm.kind` is exempt when it supports several providers, and so are pipelines whose SCM targets other repositories.
 - **Audit severity:** info.
 
 ## Labels (L)

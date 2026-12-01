@@ -1,6 +1,6 @@
 ---
 name: updatecli
-description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more), cover one more dependency or tool, upgrade setups that use deprecated forms, and explain why a dependency is not being updated. Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
+description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more), cover one more dependency or tool, write and publish new policies, upgrade setups that use deprecated forms, and explain why a dependency is not being updated. Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
 license: Apache-2.0
 compatibility: Needs a shell, the updatecli CLI (latest release) and jq. Network access for dry runs, policy digests and the newest schemas.
 metadata:
@@ -15,7 +15,7 @@ Every path in this skill, such as `commands/init.md` or `references/schemas/mani
 
 ## Route the request
 
-The command is `init`, `audit` or `upgrade`, optionally followed by a path, `add` followed by what to cover, or `why` followed by a dependency. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
+The command is `init`, `audit` or `upgrade`, optionally followed by a path, `add` followed by what to cover, `policy` followed by a policy name, or `why` followed by a dependency. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
 
 Load the matching file before doing anything else:
 
@@ -24,12 +24,13 @@ Load the matching file before doing anything else:
 | `init` | `commands/init.md` | Bootstrap Updatecli in a repository that has none |
 | `audit` | `commands/audit.md` | Review existing manifests and report findings |
 | `add` | `commands/add.md` | Cover one more dependency, file or tool with a policy or a local pipeline |
+| `policy` | `commands/policy.md` | Write a new policy, validate it and publish it to the user's own registry |
 | `upgrade` | `commands/upgrade.md` | Replace deprecated commands, keys and values, and move old policies forward |
 | `why` | `commands/why.md` | Explain why a dependency is not being updated |
 
 A path after the command is the folder to work on (default: the repository root).
 
-When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. A request to keep one more dependency, file or tool up to date, such as "also update golangci-lint", follows `add`. A question such as "why is X not updated" follows `why`; a request to remove deprecation warnings or modernise the setup follows `upgrade`. For other requests (fixing a failing pipeline, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
+When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. A request to keep one more dependency, file or tool up to date, such as "also update golangci-lint", follows `add`. A request to write, package or publish a policy follows `policy`. A question such as "why is X not updated" follows `why`; a request to remove deprecation warnings or modernise the setup follows `upgrade`. For other requests (fixing a failing pipeline, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
 
 ## References
 

@@ -22,7 +22,7 @@ scripts/
 └── test-fixtures.sh     # runs the fixtures under tests/
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
-├── commands/            # one file per command: init.md, audit.md, add.md, upgrade.md, why.md
+├── commands/            # one file per command: init.md, audit.md, add.md, policy.md, upgrade.md, why.md
 └── references/          # loaded on demand by the commands
     ├── conventions.md   # the conventions init applies and audit checks
     ├── conventions-checklist.md   # one line per convention: check and severity

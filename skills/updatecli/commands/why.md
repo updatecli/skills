@@ -1,6 +1,6 @@
 # why
 
-Explain why a dependency is not being updated, or why a pipeline fails. Why is read only: it runs `diff`, never `apply`, and changes no file. Some crawlers run the ecosystem's own tool even in a dry run, and that tool can rewrite files: `cargo`, for one, regenerates a stale `Cargo.lock`. Check `git status` after each run, tell the user what changed, and restore it only if they agree. After the answer, offer the fix; make it only if the user asks.
+Explain why a dependency is not being updated, or why a pipeline fails. Why is read only: it runs `diff`, never `apply`, and changes no file. The one exception is the fork run at the end, which the user must agree to; it writes to the fork, not the working tree. Some crawlers run the ecosystem's own tool even in a dry run, and that tool can rewrite files: `cargo`, for one, regenerates a stale `Cargo.lock`. Check `git status` after each run, tell the user what changed, and restore it only if they agree. After the answer, offer the fix; make it only if the user asks.
 
 The argument is the dependency, as the user names it: a Go module, an npm package, a Docker image, a GitHub action, a Helm chart, a tool version. It can also be a failing pipeline, by its name or `pipelineid`, or a CI job that runs Updatecli: then skip step 1, find the pipeline in step 2, and match the error in step 4 against the failures table. If none is given, ask which one.
 
@@ -87,3 +87,14 @@ Dry run: <changed | skipped | failed | nothing to change>, with the error line w
 ```
 
 For a failing pipeline, replace "Pinned in" with the stage that failed. Cite the convention id when one applies. End by offering the fix, and make it only if the user picks it.
+
+When only a real run can confirm the fix, such as a push or a pull request that fails, offer to try it on the user's fork. This is the one step that goes beyond `diff`, so take it only if the user agrees, and ask again before `apply`. It relies on S1: the pipelines take their owner, repository and branch from `updatecli/values.d/scm.yaml`; if a local manifest hard codes them, report that first.
+
+Write the fork's values to a file outside the repository, such as in a temporary directory, so nothing in the working tree changes. Set `scm.owner` to the fork's owner, `scm.repository` and `scm.branch` if they differ, and `scm.enabled: true`, since manifests that read `.scm.enabled` (S1) would otherwise run without an SCM and write to the working tree. Pass the file last, by its absolute path, so it overrides the shared one, and narrow the run to the one pipeline:
+
+```sh
+updatecli pipeline diff --disable-changelog --disable-udash-report -c <manifest> --pipeline-ids <pipelineid> -v updatecli/values.d/scm.yaml -v <absolute path>/fork.yaml
+updatecli pipeline apply --disable-changelog --disable-udash-report -c <manifest> --pipeline-ids <pipelineid> -v updatecli/values.d/scm.yaml -v <absolute path>/fork.yaml
+```
+
+Check that the `diff` output clones the fork before running `apply`. `updatecli compose` takes no values file on the command line, so for a policy entry, run the policy on its own as in step 3, with the same flags: pass the entry's values files, its `valuesinline` written to a file in the same temporary directory, then `updatecli/values.d/scm.yaml` and the fork file last. Never edit `updatecli/values.d/scm.yaml` to point at the fork. The run uses the token for the fork (S2). Delete the temporary directory afterwards.

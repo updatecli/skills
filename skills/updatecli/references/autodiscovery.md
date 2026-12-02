@@ -38,7 +38,7 @@ This table reflects Updatecli v0.125.0. When in doubt, `references/schemas/manif
 - When configuring a new crawler for an ecosystem that uses semver, split it with `tracks` (convention A1; for Python, A2). `audit` does not report its absence.
 - For a new Go, npm, Maven or Python setup, add a separate security updates entry (convention A3). `audit` does not report its absence either.
 - To keep dependencies that must move together in one pull request, use the crawler's `groups` setting (N3). Pins split across crawlers, or between a crawler and other files, need one local pipeline instead.
-- Dependencies of one family, from one project or vendor or depending on each other, may also share a group (N4). Never group unrelated dependencies.
+- Dependencies from one project or vendor, or that depend on each other, may also share a group (N4). Never group unrelated dependencies.
 - Use `spec.only` and `spec.ignore` to scope a crawler, for example to one folder of a monorepo, instead of writing a pipeline by hand.
 
 Docs: https://www.updatecli.io/docs/core/autodiscovery/

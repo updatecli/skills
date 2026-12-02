@@ -14,7 +14,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
 2. **Find where it is pinned.** Search the repository for the dependency, and list each file and line that pins its version. Look beyond the obvious file: the same tool is often pinned in a workflow, a Dockerfile `ARG`, a Makefile and the README at once, and all of them should move together. If nothing pins it, say so and ask where it should be pinned: there is nothing to update yet.
 
-   When the argument matches an item of `updatecli/scan.yaml`, by `id`, `what` or a pinned path, start from its `pins`, but check them: each value must still be at that path and line, and the search above must find no pin the scan missed. The list may predate later commits; compare its `commit` with `git rev-parse --short HEAD`. When a pin moved or changed, use what the repository holds now, and suggest running `scan` again.
+   When the argument matches an item of `updatecli/scan.yaml`, by `id`, `what` or a pinned path, start from its `pins`, but check them: each value must still be in that file, found by the pin's `target` rather than its `line`, which moves with every edit, and the search above must find no pin the scan missed. The list may predate later commits; compare its `commit` with `git rev-parse --short HEAD`. When a pin moved or changed, use what the repository holds now, and suggest running `scan` again.
 
 3. **Check what already covers it.** Render the setup (`updatecli compose show`) and find any policy entry or local pipeline whose crawler or target reaches each pin, as step 2 of `commands/why.md` does. Then:
    - Every pin is covered: say by what, add nothing, and suggest `why` if the dependency is not moving.
@@ -26,7 +26,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - Write a local pipeline when no policy covers the pin, when the policy covers only part of it (such as `golang/version`, which only reads a job named `build`), or when the user prefers to maintain it themselves.
    - When the pins must move together and a policy or crawler covers only some of them, write one local pipeline for all of them rather than the policy plus a local pipeline, which would split one change across two pull requests and two manifests (N3). Take those pins away from the crawler or policy entry already in place, so nothing updates them twice. For pins one crawler finds, use its `groups` setting instead.
    - Ask only what you cannot infer: where the new version comes from, when the pin does not say (the tool's GitHub repository is the usual source), and which versions to accept, when the current pin suggests a limit, such as a major version the project stays on.
-   - For a scan item, start from its `source`; when its kind is `unknown`, ask the item's `question`. Use the item's `id` as the `pipelineid` of a local pipeline, or as the `id` of a policy entry.
+   - For a scan item, start from what the scan recorded, and check it against the repository rather than copy it: `cover` for the policy or local pipeline, `source` with its `versionfilter` for the source, and each pin's `target` and `transformers` for its target. When the source kind is `unknown`, ask the item's `question`. Use the item's `id` as the `pipelineid` of a local pipeline, or as the `id` of a policy entry.
 
 5. **Write a policy entry.** Add it to `updatecli-compose.yaml`, or to the included compose file of its ecosystem (F7), following `commands/init.md` steps 4 and 5:
    - pinned by tag and digest (P1), resolved as `references/policies.md` describes;
@@ -107,7 +107,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
    `diff` needs network access and, for SCM backed runs, a token. Updatecli reads the token from the environment by itself, so run `diff` without looking for it first. If the run fails only on authentication, tell the user which variable to export (S2) and do not retry.
 
-8. **Update the scan list.** When the cover came from an item of `updatecli/scan.yaml` and it passed step 7, set the item's `status` to `"covered"` and `covered_by` to the `pipelineid` or entry `id`, and update its `pins` if step 2 changed them. The list then shows what is left to cover.
+8. **Update the scan list.** When the cover came from an item of `updatecli/scan.yaml` and it passed step 7, set the item's `status` to `"covered"` and `covered_by` to the `pipelineid` or entry `id`, and update its `pins`, `source` and `cover` to match what you wrote, so the list keeps showing what is left to cover.
 
 ## Report
 

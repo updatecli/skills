@@ -19,6 +19,7 @@ CLAUDE.md                # imports AGENTS.md for Claude Code
 scripts/
 ├── check-portability.sh # checks the skill uses only the Agent Skills format
 ├── check-conventions.sh # checks the conventions checklist matches conventions.md
+├── check-commands.sh    # checks every command is listed in SKILL.md, the README and this guide
 └── test-fixtures.sh     # runs the fixtures under tests/
 skills/updatecli/
 ├── SKILL.md             # routing and the rules every command follows
@@ -59,7 +60,7 @@ Most contributions add or refine a convention in `references/conventions.md`.
 
 ### Commands
 
-A command is one file in `commands/`, routed by the first argument in `SKILL.md`. Discuss a new command in an issue first, so its scope is agreed before the Markdown is written.
+A command is one file in `commands/`, routed by the first argument in `SKILL.md`. List it in the routing table of `SKILL.md`, in the commands table and both shortcut lists of the README, and in the layout above; `sh scripts/check-commands.sh` checks all four. Discuss a new command in an issue first, so its scope is agreed before the Markdown is written.
 
 ### Update scenarios and policies
 
@@ -88,11 +89,12 @@ Fix errors in them upstream.
 
 ## Trying a change
 
-Check that the skill still uses only the Agent Skills format, and that the conventions checklist matches `conventions.md`:
+Check that the skill still uses only the Agent Skills format, that the conventions checklist matches `conventions.md`, and that every command is listed where users and agents look for it:
 
 ```sh
 sh scripts/check-portability.sh
 sh scripts/check-conventions.sh
+sh scripts/check-commands.sh
 ```
 
 Then load the skill from your checkout in an agent: link or copy `skills/updatecli` into the folder where your agent looks for skills. In Claude Code, load the plugin without installing it:

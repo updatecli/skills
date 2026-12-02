@@ -17,14 +17,15 @@ Packaging for a specific agent lives outside `skills/updatecli/`, such as `.clau
 
 ## Check before you finish
 
-Run both checks from the repository root. They must print `portability: ok` and `conventions: ok`:
+Run the three checks from the repository root. They must print `portability: ok`, `conventions: ok` and `commands: ok`:
 
 ```sh
 sh scripts/check-portability.sh
 sh scripts/check-conventions.sh
+sh scripts/check-commands.sh
 ```
 
-The first checks the frontmatter fields and looks for the client-specific syntax listed above. The second checks that `references/conventions-checklist.md` lists every convention of `references/conventions.md`; a new or retired convention changes both files. Passing both is necessary, not sufficient: also reread your change against the rules above.
+The first checks the frontmatter fields and looks for the client-specific syntax listed above. The second checks that `references/conventions-checklist.md` lists every convention of `references/conventions.md`; a new or retired convention changes both files. The third checks that every command file is listed in the routing table of `SKILL.md`, in the README's commands table and shortcuts, and in the layout of `CONTRIBUTING.md`. Passing all three is necessary, not sufficient: also reread your change against the rules above.
 
 ## Other rules
 

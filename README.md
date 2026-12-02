@@ -15,7 +15,7 @@ This is an early release, and the commands and conventions will still change.
 | `hold` | Stops updating a dependency, or caps, skips or delays its versions, with the reason written next to the setting, then validates and dry runs it |
 | `policy` | Writes a new policy in the published layout, validates it, and publishes it to your own OCI registry when you ask |
 | `upgrade` | Replaces deprecated commands, manifest keys and values with their current form, and moves old policies forward, after showing each edit |
-| `why` | Explains why a dependency is not being updated: the pipeline that covers it, what its dry run shows, and what holds it back |
+| `why` | Explains why a dependency is not being updated, or why a pipeline fails: the pipeline that covers it, what its dry run shows, and what holds it back or breaks it |
 
 Ask for a command in plain words, such as "set up Updatecli in this repository" or "audit my Updatecli configuration" or "what else in this repository could go stale?" or "also keep golangci-lint up to date" or "keep golangci-lint on v2" or "why is golang.org/x/net not updated". The agent loads the skill when a request is about Updatecli. Agents with slash commands also accept the shortcuts shown below.
 

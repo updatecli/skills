@@ -1,0 +1,13 @@
+name: "test: template-no-value"
+sources:
+  tool:
+    kind: shell
+    spec:
+      command: echo '{{ .tool.version }}'
+targets:
+  makefile:
+    name: "test: update the Makefile"
+    kind: file
+    sourceid: tool
+    spec:
+      file: Makefile

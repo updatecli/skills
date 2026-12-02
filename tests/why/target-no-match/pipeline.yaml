@@ -1,0 +1,15 @@
+name: "test: target-no-match"
+sources:
+  tool:
+    kind: shell
+    spec:
+      command: echo 2.0.0
+targets:
+  makefile:
+    name: "test: update the Makefile"
+    kind: file
+    sourceid: tool
+    spec:
+      file: Makefile
+      matchpattern: 'TOOL_VERSION=.*'
+      replacepattern: 'TOOL_VERSION={{ source "tool" }}'

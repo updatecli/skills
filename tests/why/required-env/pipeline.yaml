@@ -1,0 +1,13 @@
+name: "test: required-env"
+sources:
+  tool:
+    kind: shell
+    spec:
+      command: echo '{{ requiredEnv "UPDATECLI_FIXTURE_NEVER_SET" }}'
+targets:
+  makefile:
+    name: "test: update the Makefile"
+    kind: file
+    sourceid: tool
+    spec:
+      file: Makefile

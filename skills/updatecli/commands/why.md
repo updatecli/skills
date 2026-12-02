@@ -1,8 +1,8 @@
 # why
 
-Explain why a dependency is not being updated. Why is read only: it runs `diff`, never `apply`, and changes no file. Some crawlers run the ecosystem's own tool even in a dry run, and that tool can rewrite files: `cargo`, for one, regenerates a stale `Cargo.lock`. Check `git status` after each run, tell the user what changed, and restore it only if they agree. After the answer, offer the fix; make it only if the user asks.
+Explain why a dependency is not being updated, or why a pipeline fails. Why is read only: it runs `diff`, never `apply`, and changes no file. Some crawlers run the ecosystem's own tool even in a dry run, and that tool can rewrite files: `cargo`, for one, regenerates a stale `Cargo.lock`. Check `git status` after each run, tell the user what changed, and restore it only if they agree. After the answer, offer the fix; make it only if the user asks.
 
-The argument is the dependency, as the user names it: a Go module, an npm package, a Docker image, a GitHub action, a Helm chart, a tool version. If none is given, ask which one.
+The argument is the dependency, as the user names it: a Go module, an npm package, a Docker image, a GitHub action, a Helm chart, a tool version. It can also be a failing pipeline, by its name or `pipelineid`, or a CI job that runs Updatecli: then skip step 1, find the pipeline in step 2, and match the error in step 4 against the failures table. If none is given, ask which one.
 
 ## Steps
 
@@ -25,7 +25,7 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 
    Look for the dependency in the output, and read the pipeline's result: changed, skipped, failed, or nothing to change. Some causes only show at debug level, such as the GitHub actions the crawler does not support: rerun with `--debug` only then, filter the output for the dependency, and quote only the lines that matter, with secrets masked.
 
-4. **Match the outcome to a cause.** Use the table below. Several causes can apply at once; report each one that holds. When none fits, say what you saw and what you ruled out, rather than guessing.
+4. **Match the outcome to a cause.** Use the tables below: causes for a dependency that does not move, failures for a pipeline that fails. Several causes can apply at once; report each one that holds. When none fits, say what you saw and what you ruled out, rather than guessing.
 
 ## Causes to recognise
 
@@ -49,22 +49,41 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 | `pipeline "…" requires Updatecli version greater than or equal to "…", skipping` | The manifest needs a newer Updatecli than the one installed (M2) | Upgrade Updatecli, CI included |
 | A `versionfilter` pattern pinned to one version, or a kind that does not match the tags | The filter excludes every newer version | Loosen the pattern, or pick the kind that matches the version scheme |
 | The pipeline would change the file, and a pull request for it is open | Not stuck: the update is waiting for review | Review and merge the pull request |
-| The pipeline fails | An error, not a hold: authentication, network, or a broken manifest | Fix the error the output names, then run again |
+| The pipeline fails | An error, not a hold | See the failures table below |
 
 A skip is not a failure: report a cooldown or a waiting track as expected behaviour.
+
+## Failures
+
+A failing pipeline names the stage that failed, such as `something went wrong in "target#makefile"`, and the error under it. Quote that line, with secrets masked, and match it here. Messages are from Updatecli v0.125.0.
+
+| What you see | Cause | What the user can do |
+|--------------|-------|----------------------|
+| `failed to get access token: no access token found` | No token for the git provider where the run happens: often a local run, or a CI job without the secret | Export the provider's variable (S2), such as `UPDATECLI_GITHUB_TOKEN`; in CI, pass the secret to the job |
+| `error calling requiredEnv: no value found for environment variable <name>` | The manifest reads a variable the environment does not set, often `env_token` (S2) | Export it, or pass it to the CI job |
+| `API rate limit exceeded, final attempt failed` | GitHub refused more API calls after Updatecli's retries | Run with a token, which has a higher limit than none; run fewer pipelines at once; keep `--disable-changelog` on jobs that only run `diff` (C2) |
+| `force push needed, use scm parameter "force" to true` | The pipeline's working branch on the remote has commits Updatecli did not make, such as a manual fix on its pull request | Close the pull request and delete the branch, or set `force: true` on the SCM when the branch belongs to Updatecli alone |
+| `push to remote origin: …` | The push itself was refused: a protected branch, a token without write access, or a branch rule | Read the rest of the line; give the token write access to the repository, or target a branch the rules allow |
+| `no line matched in file "…" for pattern "…"` | A `file` target's `matchpattern` matches nothing, often after the file was edited by hand | Fix the pattern against the file as it is now |
+| `the yaml file does not exist` or `filepath validation error: invalid target file path` | The target's file is not where the manifest says: moved, renamed, or missing on the SCM's branch | Fix the path; with an SCM, the file must exist on the remote branch |
+| `filtering github release version: no version found` (or the same for another source) | The source's `versionfilter` matches no release, often a typo or a major version that does not exist yet | Loosen the pattern, or check the releases the source can see |
+| `pulling policy "…": … not found` | A policy reference that does not exist: a wrong tag or digest, or a private registry without a login | Resolve the tag and digest again (`references/policies.md`), or log in to the registry |
+| A value written as `<no value>` in the diff | A template reads a value no values file sets: a typo, or a values file the run does not load. Updatecli does not fail on it | Fix the key, or pass the values file (`--values`, or the compose entry's `values`) |
+
+When none fits, quote the error, say which stage failed, and what you ruled out.
 
 ## Answer
 
 Keep it short and plain:
 
 ```
-## Why <dependency> is not updated
+## Why <dependency> is not updated   (or: Why <pipeline> fails)
 
 Pinned in: <file:line>, …
 Covered by: <policy entry or local pipeline, or "nothing">
-Dry run: <changed | skipped | failed | nothing to change>
+Dry run: <changed | skipped | failed | nothing to change>, with the error line when it failed
 
 <one paragraph per cause: what holds it back, the output line that shows it, and what the user can do>
 ```
 
-Cite the convention id when one applies. End by offering the fix, and make it only if the user picks it.
+For a failing pipeline, replace "Pinned in" with the stage that failed. Cite the convention id when one applies. End by offering the fix, and make it only if the user picks it.

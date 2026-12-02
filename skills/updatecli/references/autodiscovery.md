@@ -41,4 +41,17 @@ This table reflects Updatecli v0.125.0. When in doubt, `references/schemas/manif
 - Dependencies from one project or vendor, or that depend on each other, may also share a group (N4). Never group unrelated dependencies.
 - Use `spec.only` and `spec.ignore` to scope a crawler, for example to one folder of a monorepo, instead of writing a pipeline by hand.
 
+## Other dependency bots
+
+A repository may already run Dependabot or Renovate. When a bot and Updatecli update the same files, each opens its own pull request for the same change, and merging one leaves the other in conflict. Each ecosystem should have one updater.
+
+Find their configuration here:
+
+- Dependabot: `.github/dependabot.yml` or `.github/dependabot.yaml`.
+- Renovate: `renovate.json`, `renovate.json5`, `.github/renovate.json`, `.github/renovate.json5`, `.gitlab/renovate.json`, `.gitlab/renovate.json5`, `.renovaterc`, `.renovaterc.json`, `.renovaterc.json5`, or a `renovate` key in `package.json`. The config may also name another file in `configFileNames`.
+
+Then read what the configuration covers. Dependabot updates only the ecosystems and `directory` (or `directories`) listed under `updates`. Renovate runs most of its managers by default, on every file they recognise: `enabledManagers` keeps only the managers it lists, and `ignorePaths`, `ignoreDeps` or `packageRules` with `enabled: false` leave out files or dependencies. When the configuration `extends` a shared preset, say that you could not read all of it.
+
+Match each ecosystem or manager the bot updates to a crawler by the files it reads, using the table at the top of this file. For a name you do not recognise, read the bot's documentation rather than guessing.
+
 Docs: https://www.updatecli.io/docs/core/autodiscovery/

@@ -14,9 +14,11 @@ A minimal `updatecli-compose.yaml` at the repository root, built from published 
 
 2. **Detect ecosystems.** Look for the files each autodiscovery crawler reads. See `references/autodiscovery.md` for the full map, and `references/update-scenarios.md` for versions pinned elsewhere, such as toolchain files and CI workflow inputs, which other published policies or local pipelines cover. Typical signals: `go.mod`, `Dockerfile*`, `docker-compose*.yaml`, `Chart.yaml`, `package.json`, `pyproject.toml`, `Cargo.toml`, `pom.xml`, `*.tf`, `.github/workflows/*.yml`, `.pre-commit-config.yaml`.
 
+   Also look for a Dependabot or Renovate configuration, and list the ecosystems and folders it updates (see "Other dependency bots" in `references/autodiscovery.md`).
+
 3. **Ask only what you cannot infer.** Usually two things:
    - Where updates should land: pull requests on GitHub, GitLab, Gitea, Bitbucket or Stash, or local changes only. Infer the kind and the owner/repository from `git remote get-url origin` and confirm.
-   - Which ecosystems to include, if detection found many. Default to all detected.
+   - Which ecosystems to include, if detection found many. Default to all detected, except those another bot already updates: leave those out unless the user wants Updatecli to take them over. In that case, tell them to remove the ecosystem from the bot's configuration too, so the two do not open the same pull requests.
 
    Tell the user you plan to use published policies, because they are maintained upstream and keep the repository's maintenance down to a pinned reference. If they would rather maintain every pipeline themselves, write equivalent pipelines in `updatecli/updatecli.d/` instead of policy entries, and skip step 4.
 

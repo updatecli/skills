@@ -48,6 +48,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
    **Hygiene**
    - Duplicate pipelines updating the same file.
+   - Dependabot or Renovate updating files that Updatecli also updates (warning): each opens its own pull request for the same change, and merging one leaves the other in conflict. Find what the bot covers as "Other dependency bots" in `references/autodiscovery.md` describes, and suggest keeping one updater per ecosystem, by removing the ecosystem from the bot's configuration or from Updatecli. A bot that covers ecosystems Updatecli does not is not a finding.
    - Versions that must match updated in separate pull requests, by hand written pipelines, by several crawlers, or by a policy and a local pipeline: suggest the grouping N3 gives for the case (`groups` on the crawler, one local pipeline with several targets, or a shared `pipelineid`).
    - A pin updated by two pipelines, such as a crawler and a local pipeline (warning, N3).
    - Several pull requests from one family of dependencies under one crawler, such as `github.com/aws/aws-sdk-go-v2/*` modules: suggest a group (info, N4).

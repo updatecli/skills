@@ -1,6 +1,6 @@
 ---
 name: updatecli
-description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more), cover one more dependency or tool, write and publish new policies, upgrade setups that use deprecated forms, scan a repository for every value that can go stale and rate it, and explain why a dependency is not being updated. Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
+description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more), cover one more dependency or tool, hold one back, write and publish new policies, upgrade setups that use deprecated forms, scan a repository for every value that can go stale and rate it, and explain why a dependency is not being updated. Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
 license: Apache-2.0
 compatibility: Needs a shell, the updatecli CLI (latest release) and jq. Network access for dry runs, policy digests and the newest schemas.
 metadata:
@@ -15,7 +15,7 @@ Every path in this skill, such as `commands/init.md` or `references/schemas/mani
 
 ## Route the request
 
-The command is `init`, `audit`, `scan` or `upgrade`, optionally followed by a path, `add` followed by what to cover or a scan item id, `policy` followed by a policy name, or `why` followed by a dependency. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
+The command is `init`, `audit`, `scan` or `upgrade`, optionally followed by a path, `add` followed by what to cover or a scan item id, `hold` followed by a dependency, `policy` followed by a policy name, or `why` followed by a dependency. Some agents pass it as arguments (`$ARGUMENTS`); if that placeholder is empty or shows as literal text, take the command and path from the user's request instead.
 
 Load the matching file before doing anything else:
 
@@ -25,13 +25,14 @@ Load the matching file before doing anything else:
 | `audit` | `commands/audit.md` | Review existing manifests and report findings |
 | `scan` | `commands/scan.md` | Find every value in the repository that can go stale, rate it from 1 to 5 and save the list to `updatecli/scan.yaml` |
 | `add` | `commands/add.md` | Cover one more dependency, file or tool with a policy or a local pipeline |
+| `hold` | `commands/hold.md` | Stop updating a dependency, or cap, skip or delay its versions, on purpose and visibly |
 | `policy` | `commands/policy.md` | Write a new policy, validate it and publish it to the user's own registry |
 | `upgrade` | `commands/upgrade.md` | Replace deprecated commands, keys and values, and move old policies forward |
 | `why` | `commands/why.md` | Explain why a dependency is not being updated |
 
 A path after the command is the folder to work on (default: the repository root).
 
-When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. A request to find everything in the repository that could go stale, such as "what else should we keep up to date" or "a full audit", follows `scan`. A request to keep one more dependency, file or tool up to date, such as "also update golangci-lint", follows `add`. A request to write, package or publish a policy follows `policy`. A question such as "why is X not updated" follows `why`; a request to remove deprecation warnings or modernise the setup follows `upgrade`. For other requests (fixing a failing pipeline, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
+When the request names no command, such as "set up Updatecli" or "what is wrong with my Updatecli files": if the repository has no Updatecli files, follow `init`; if it has some, follow `audit`. A request to find everything in the repository that could go stale, such as "what else should we keep up to date" or "a full audit", follows `scan`. A request to keep one more dependency, file or tool up to date, such as "also update golangci-lint", follows `add`; a request to stop or limit one, such as "stop updating X" or "keep X below 3", follows `hold`. A request to write, package or publish a policy follows `policy`. A question such as "why is X not updated" follows `why`; a request to remove deprecation warnings or modernise the setup follows `upgrade`. For other requests (fixing a failing pipeline, explaining a manifest) use the references below and the shared rules directly. Say which path you took in one line.
 
 ## References
 

@@ -18,7 +18,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
 3. **Check what already covers it.** Render the setup (`updatecli compose show`) and find any policy entry or local pipeline whose crawler or target reaches each pin, as step 2 of `commands/why.md` does. Then:
    - Every pin is covered: say by what, add nothing, and suggest `why` if the dependency is not moving.
-   - A crawler of the right ecosystem exists but its `rootdir`, `only` or `ignore` leaves the file out: widen that scope rather than adding a second entry, unless the exclusion is on purpose. Ask when you cannot tell.
+   - A crawler of the right ecosystem exists but its `rootdir`, `only` or `ignore` leaves the file out: widen that scope rather than adding a second entry, unless the exclusion is on purpose. Ask when you cannot tell. To leave out or limit a dependency on purpose, follow `commands/hold.md` instead.
    - For `add ci`: check C1 in `references/conventions.md` and follow step 7 of `commands/init.md`.
 
 4. **Pick the cover.** Prefer a published policy (P3); say which you picked and why in one line.

@@ -45,6 +45,7 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 | Two policy entries with the same `pipelineid` | They generate the same pipeline ids and fight over one pull request (N1) | Give each entry its own `pipelineid` |
 | `Relative path action "…" found, skipping` or `GitHub action "…" not supported, skipping` (debug) | The `githubaction` crawler skips local actions and references it cannot parse | Pin the action as `owner/repo@ref`, or cover it with a local pipeline |
 | `skipping the actions of "…": the workflow is locked in "…"` | The workflow is locked by `gh actions-lock`, and that lock cannot be updated | Fix or remove the lock, then run again |
+| An `ignore` rule, a `versionfilter` range or an `age` minimum names the dependency, with a comment giving the reason | Held on purpose (`commands/hold.md`) | Nothing, unless the reason no longer holds: then remove the rule or widen the filter |
 | `pipeline "…" requires Updatecli version greater than or equal to "…", skipping` | The manifest needs a newer Updatecli than the one installed (M2) | Upgrade Updatecli, CI included |
 | A `versionfilter` pattern pinned to one version, or a kind that does not match the tags | The filter excludes every newer version | Loosen the pattern, or pick the kind that matches the version scheme |
 | The pipeline would change the file, and a pull request for it is open | Not stuck: the update is waiting for review | Review and merge the pull request |

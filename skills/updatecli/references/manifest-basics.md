@@ -95,7 +95,8 @@ targets:
 | `updatecli manifest show -c <path>` / `updatecli compose show` | Render manifests after templating |
 | `updatecli pipeline diff -c <path>` / `updatecli compose diff` | Dry run: what would change. When the agent runs it, add `--disable-udash-report`, and `--disable-changelog` unless the changelog is needed |
 | `updatecli pipeline apply -c <path>` / `updatecli compose apply` | Make the changes. Only when the user asks. Keeps the changelog in pull requests unless `--disable-changelog` is set |
-| `updatecli manifest upgrade` | Migrate manifests to the latest syntax |
 | `updatecli jsonschema` | Export the schema of the installed version, when it differs from the latest |
+
+Do not run `updatecli manifest upgrade`: it is broken in the latest release. `commands/upgrade.md` says why and how to migrate by hand.
 
 Docs: https://www.updatecli.io/docs/

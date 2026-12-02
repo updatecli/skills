@@ -4,7 +4,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
 
 ## Steps
 
-1. **Inventory.** Find every Updatecli entry point: `updatecli-compose.yaml` (and any `include`d compose files), `updatecli.yaml`, `updatecli.d/`, `updatecli/updatecli.d/`, values files, and CI jobs that call `updatecli` or `updatecli/updatecli-action`. Skip test data that the repository documents as fixtures and that no compose file or CI job runs, such as a `tests/` folder of sample repositories.
+1. **Inventory.** Find every Updatecli entry point: `updatecli-compose.yaml` (and any `include`d compose files), `updatecli.yaml`, `updatecli.d/`, `updatecli/updatecli.d/`, values files, and CI jobs that call `updatecli` or `updatecli/updatecli-action`. Skip test data that the repository documents as fixtures and that no compose file or CI job runs, such as a `tests/` folder of sample repositories. `updatecli/scan.yaml` is the list `scan` writes, not an Updatecli file: do not validate it or report it.
 
 2. **Validate.** Run `updatecli manifest validate` on the manifests, and `updatecli compose show` (or `updatecli manifest show -c <path>`) to confirm they render. Rendering errors come first in the report.
 
@@ -19,7 +19,7 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
    - Conditions that can never pass, or that duplicate what the target already checks.
 
    **Coverage: update scenarios nothing handles**
-   Find every place the repository pins a version, and check that a published policy or a local pipeline keeps it current.
+   Find every place the repository pins a version, and check that a published policy or a local pipeline keeps it current. This step looks for the kinds of pins listed below; for a review of every file, with each item rated, suggest `scan` (`commands/scan.md`).
    1. List the pins: files the crawlers read (`references/autodiscovery.md`) and the other places in `references/update-scenarios.md` (toolchain files, versions in CI workflows, Dockerfile `ARG`s, Makefiles, install scripts, documentation, deployed versions of the user's own applications).
    2. List what is covered: the rendered pipelines (`updatecli compose show`), with each crawler's `rootdir`, `only` and `ignore`, and the files each target writes.
    3. A gap is a pin from step 1 that nothing in step 2 updates. A pin excluded on purpose (an `ignore` rule, or a comment saying so) is not a gap: mention it only if the reason is unclear.

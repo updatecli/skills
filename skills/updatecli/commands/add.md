@@ -1,10 +1,10 @@
 # add
 
-Cover one more dependency, file or tool with the existing Updatecli setup, such as `add golangci-lint`, `add .nvmrc` or `add the Helm values for myApp`. It is the next step after an `audit` coverage gap, or after a `why` answer of "not covered".
+Cover one more dependency, file or tool with the existing Updatecli setup, such as `add golangci-lint`, `add .nvmrc` or `add the Helm values for myApp`. It is the next step after an `audit` coverage gap, a `scan` item, or a `why` answer of "not covered".
 
-The argument says what to cover, as the user names it: a tool, a file, an ecosystem, or the deployed version of one of their applications. If none is given, ask what to add. `add ci` sets up the workflows that run Updatecli; see step 3.
+The argument says what to cover, as the user names it: a tool, a file, an ecosystem, the deployed version of one of their applications, or the `id` of an item in `updatecli/scan.yaml`, the list `commands/scan.md` writes. If none is given and that list exists, show its `uncovered` items, rated 5 and 4 first, and ask which to cover; without the list, ask what to add. `add ci` sets up the workflows that run Updatecli; see step 3.
 
-Add writes the cover, validates it and dry runs it. It never runs `apply`, and it changes only Updatecli files: the dependency itself moves when the pipeline runs.
+Add writes the cover, validates it and dry runs it. It never runs `apply`, and it changes only Updatecli files, `updatecli/scan.yaml` included: the dependency itself moves when the pipeline runs.
 
 ## Steps
 
@@ -13,6 +13,8 @@ Read the sections of `references/conventions.md` for the conventions each step c
 1. **Check the starting point.** Add extends an existing setup. If the repository has no `updatecli-compose.yaml`, follow `commands/init.md` instead, and say so: it detects the other ecosystems too. If it has Updatecli files but no compose file, write the cover where its existing files are, and suggest `audit`.
 
 2. **Find where it is pinned.** Search the repository for the dependency, and list each file and line that pins its version. Look beyond the obvious file: the same tool is often pinned in a workflow, a Dockerfile `ARG`, a Makefile and the README at once, and all of them should move together. If nothing pins it, say so and ask where it should be pinned: there is nothing to update yet.
+
+   When the argument matches an item of `updatecli/scan.yaml`, by `id`, `what` or a pinned path, start from its `pins`, but check them: each value must still be at that path and line, and the search above must find no pin the scan missed. The list may predate later commits; compare its `commit` with `git rev-parse --short HEAD`. When a pin moved or changed, use what the repository holds now, and suggest running `scan` again.
 
 3. **Check what already covers it.** Render the setup (`updatecli compose show`) and find any policy entry or local pipeline whose crawler or target reaches each pin, as step 2 of `commands/why.md` does. Then:
    - Every pin is covered: say by what, add nothing, and suggest `why` if the dependency is not moving.
@@ -24,6 +26,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - Write a local pipeline when no policy covers the pin, when the policy covers only part of it (such as `golang/version`, which only reads a job named `build`), or when the user prefers to maintain it themselves.
    - When the pins must move together and a policy or crawler covers only some of them, write one local pipeline for all of them rather than the policy plus a local pipeline, which would split one change across two pull requests and two manifests (N3). Take those pins away from the crawler or policy entry already in place, so nothing updates them twice. For pins one crawler finds, use its `groups` setting instead.
    - Ask only what you cannot infer: where the new version comes from, when the pin does not say (the tool's GitHub repository is the usual source), and which versions to accept, when the current pin suggests a limit, such as a major version the project stays on.
+   - For a scan item, start from its `source`; when its kind is `unknown`, ask the item's `question`. Use the item's `id` as the `pipelineid` of a local pipeline, or as the `id` of a policy entry.
 
 5. **Write a policy entry.** Add it to `updatecli-compose.yaml`, or to the included compose file of its ecosystem (F7), following `commands/init.md` steps 4 and 5:
    - pinned by tag and digest (P1), resolved as `references/policies.md` describes;
@@ -103,6 +106,8 @@ Read the sections of `references/conventions.md` for the conventions each step c
    Every target must reach its pin: a target that matches nothing fails the run, and one that reports "nothing to change" while the pin is behind the latest accepted version reads the wrong value. Either the run shows the pending update, or the pin is already current. A skip from a version filter or an age minimum is expected (`commands/why.md` lists the causes). With an SCM, the dry run reads the files of the remote branch: a pin that is not pushed yet is not there, so say so rather than loosen the target. Check `git status` afterwards, since some crawlers run tools that rewrite lock files, and tell the user what changed.
 
    `diff` needs network access and, for SCM backed runs, a token. Updatecli reads the token from the environment by itself, so run `diff` without looking for it first. If the run fails only on authentication, tell the user which variable to export (S2) and do not retry.
+
+8. **Update the scan list.** When the cover came from an item of `updatecli/scan.yaml` and it passed step 7, set the item's `status` to `"covered"` and `covered_by` to the `pipelineid` or entry `id`, and update its `pins` if step 2 changed them. The list then shows what is left to cover.
 
 ## Report
 

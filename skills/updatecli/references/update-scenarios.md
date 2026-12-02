@@ -31,5 +31,10 @@ No published policy covers these today; they need a hand written pipeline in `up
 | Tool versions in CI workflows not covered above, such as a `version:` input or an environment variable | `githubrelease` of the tool |
 | Versions quoted in README or documentation, such as install instructions | the same source as the code they describe |
 | Deployed versions of the user's own applications: Helm values, Kubernetes manifests, environment files | the application's own release or image; label it `release` (L2) |
+| Checksums next to a pinned version, such as a Dockerfile `ARG` or an install script | a `file` source reading the release's checksums file by URL, with a `matchpattern` for the asset's line and a `trimsuffix` transformer; in the same pipeline as the version (N3) |
+| End-of-life or support data: oldest supported runtime, version matrices in CI or documentation | a `json` source reading the product from `https://endoflife.date/api/v1/products/<product>`, with a `key` such as `.result.releases.[0].name` |
+| Copyright years in licence headers or documentation | a `shell` source running `date +%Y` |
+
+Some values that go stale have no source to read them from, such as links that may move or a deprecated API version that needs a code change. `scan` reports them for the user to check by hand.
 
 When a policy for one of these appears in the catalogue later, it replaces the local pipeline (P3).

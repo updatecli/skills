@@ -10,12 +10,13 @@ This is an early release, and the commands and conventions will still change.
 |---------|--------------|
 | `init` | Detects the ecosystems in a repository and writes an `updatecli-compose.yaml` built from published autodiscovery policies |
 | `audit` | Validates and dry runs existing manifests, then reports errors, stale pins, missing coverage and other findings |
+| `scan` | Reads every file of the repository, lists every value that can go stale (versions, checksums, end-of-life dates, copyright years and more), rates each from 1 to 5 and saves the list to `updatecli/scan.yaml` for `add` to work through |
 | `add` | Covers one more dependency, file or tool, with a published policy when one exists or a local pipeline otherwise, then validates and dry runs it |
 | `policy` | Writes a new policy in the published layout, validates it, and publishes it to your own OCI registry when you ask |
 | `upgrade` | Replaces deprecated commands, manifest keys and values with their current form, and moves old policies forward, after showing each edit |
 | `why` | Explains why a dependency is not being updated: the pipeline that covers it, what its dry run shows, and what holds it back |
 
-Ask for a command in plain words, such as "set up Updatecli in this repository" or "audit my Updatecli configuration" or "also keep golangci-lint up to date" or "why is golang.org/x/net not updated". The agent loads the skill when a request is about Updatecli. Agents with slash commands also accept the shortcuts shown below.
+Ask for a command in plain words, such as "set up Updatecli in this repository" or "audit my Updatecli configuration" or "what else in this repository could go stale?" or "also keep golangci-lint up to date" or "why is golang.org/x/net not updated". The agent loads the skill when a request is about Updatecli. Agents with slash commands also accept the shortcuts shown below.
 
 ## Install
 
@@ -34,9 +35,9 @@ As a plugin, which also brings updates:
 /plugin install updatecli@updatecli
 ```
 
-Plugin skills are namespaced, so the shortcuts are `/updatecli:updatecli init`, `/updatecli:updatecli audit`, `/updatecli:updatecli add <what>`, `/updatecli:updatecli policy <name>`, `/updatecli:updatecli upgrade` and `/updatecli:updatecli why <dependency>`.
+Plugin skills are namespaced, so the shortcuts are `/updatecli:updatecli init`, `/updatecli:updatecli audit`, `/updatecli:updatecli scan`, `/updatecli:updatecli add <what or id>`, `/updatecli:updatecli policy <name>`, `/updatecli:updatecli upgrade` and `/updatecli:updatecli why <dependency>`.
 
-Or as a standalone skill: copy `skills/updatecli` into `~/.claude/skills/updatecli` (for you) or `.claude/skills/updatecli` (for one repository). The shortcuts are then `/updatecli init`, `/updatecli audit`, `/updatecli add <what>`, `/updatecli policy <name>`, `/updatecli upgrade` and `/updatecli why <dependency>`.
+Or as a standalone skill: copy `skills/updatecli` into `~/.claude/skills/updatecli` (for you) or `.claude/skills/updatecli` (for one repository). The shortcuts are then `/updatecli init`, `/updatecli audit`, `/updatecli scan`, `/updatecli add <what or id>`, `/updatecli policy <name>`, `/updatecli upgrade` and `/updatecli why <dependency>`.
 
 ## Requirements
 

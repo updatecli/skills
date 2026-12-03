@@ -35,3 +35,4 @@ The first checks the frontmatter fields and looks for the client-specific syntax
 - Verify claims about Updatecli against the CLI, the JSON schemas or the Updatecli source before writing them.
 - Commits carry no AI attribution: never add a `Co-Authored-By`, `Signed-off-by` or any other trailer naming an AI agent or model. Sign off with the maintainer's own identity (`git commit -s`). AI is a tool, and the maintainer who commits is responsible for the change.
 - A release bumps the version in both `.claude-plugin/plugin.json` and the `metadata.version` field of `SKILL.md`, to the same value.
+- `metadata.updatecli-version` in `SKILL.md` names the Updatecli release the skill is checked against. Never write guidance that needs a newer release; when the guidance needs one, bump the field in the same change, after checking what it points at (the crawler table of `references/autodiscovery.md`, the token table of S2).

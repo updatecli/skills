@@ -90,7 +90,7 @@ targets:
 
 | Command | Use |
 |---------|-----|
-| `updatecli version` | Check the CLI is installed and is the latest release: an outdated one prints `A new release is available` with the latest version |
+| `updatecli version` | Check the CLI is installed, and compare its version with `metadata.updatecli-version` in `SKILL.md`. An outdated CLI also prints `A new release is available` with the latest version, when the check can reach the network |
 | `updatecli manifest validate -c <path> [--strict]` | Schema validation of manifests |
 | `updatecli compose validate [--strict] [--compose-only]` | Checks the compose file and every file it includes, then the manifests of its policies, local and published, with their values. Unknown keys and missing paths are errors; a missing name, an empty policy or a reused `id` are warnings, which `--strict` turns into errors. `--compose-only` checks the compose files alone, without pulling policies. Narrow it with `--only-policy-ids`: the compose files are still checked whole |
 | `updatecli manifest show -c <path>` / `updatecli compose show` | Render manifests after templating |

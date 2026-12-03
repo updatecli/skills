@@ -367,7 +367,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
   Prefer the `UPDATECLI_*` names: they are specific to Updatecli, so a token scoped for Updatecli is not picked up by other tools by accident. `GITHUB_TOKEN` is the fallback that makes GitHub Actions work with no setup.
 - **Why:** a manifest that names no token works unchanged on a laptop, in GitHub Actions and with a GitHub App, and switching between them is an environment change, not a manifest change. For GitHub, a `token` line also takes precedence over `GITHUB_TOKEN`, so it silently replaces the token GitHub Actions provides.
-- **Check:** no manifest or values file sets `token` for a `github`, `githubsearch`, `gitea` or `azuredevops` SCM, or for a GitHub resource such as `githubrelease`; `scm.env_token` is set only when `scm.kind` is a provider without environment support. This table reflects the code of Updatecli v0.125.0 (`pkg/plugins/scms`); check it again when that version changes.
+- **Check:** no manifest or values file sets `token` for a `github`, `githubsearch`, `gitea` or `azuredevops` SCM, or for a GitHub resource such as `githubrelease`; `scm.env_token` is set only when `scm.kind` is a provider without environment support. This table reflects the code (`pkg/plugins/scms`) of the Updatecli release named in `metadata.updatecli-version` of `SKILL.md`; check it again when that version changes.
 - **Audit severity:** warning.
 
 ### S3. Pipelines for one repository, and policies for one provider, name their git provider directly

@@ -41,6 +41,10 @@ description=$(echo "$frontmatter" | sed -n 's/^description: *//p')
 compatibility=$(echo "$frontmatter" | sed -n 's/^compatibility: *//p')
 [ ${#compatibility} -le 500 ] || fail "$skill: compatibility must be at most 500 characters"
 
+updatecli_version=$(echo "$frontmatter" | sed -n 's/^  updatecli-version: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p')
+echo "$updatecli_version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
+  fail "$skill: metadata.updatecli-version must name an Updatecli release, such as \"0.126.0\" (see AGENTS.md)"
+
 # Body: no syntax that only some agents understand. The synced catalogue and
 # schemas are generated upstream and skipped.
 files=$(find "$skill_dir" -name '*.md' ! -path '*/references/policies-catalogue.md')

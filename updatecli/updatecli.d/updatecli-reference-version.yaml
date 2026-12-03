@@ -1,5 +1,6 @@
-# Bumps the Updatecli version the references were checked against, so the
-# pull request reminds a reviewer to recheck the crawlers and token variables.
+# Bumps metadata.updatecli-version in SKILL.md, the Updatecli release the skill
+# is checked against. The pull request reminds a reviewer to recheck the crawler
+# table of references/autodiscovery.md and the token table of S2 against it.
 name: "chore: bump Updatecli reference version"
 pipelineid: updatecli-reference-version
 
@@ -28,24 +29,16 @@ sources:
       repository: updatecli
       versionfilter:
         kind: semver
+    transformers:
+      - trimprefix: "v"
 
 targets:
-  autodiscovery:
-    name: Update the version mentioned in references/autodiscovery.md
+  skill:
+    name: Update metadata.updatecli-version in SKILL.md
     kind: file
     sourceid: updatecli
     scmid: default
     spec:
-      file: skills/updatecli/references/autodiscovery.md
-      matchpattern: 'This table reflects Updatecli v[0-9.]+\.'
-      replacepattern: 'This table reflects Updatecli {{ source "updatecli" }}.'
-
-  conventions:
-    name: Update the version mentioned in S2 of references/conventions.md
-    kind: file
-    sourceid: updatecli
-    scmid: default
-    spec:
-      file: skills/updatecli/references/conventions.md
-      matchpattern: 'This table reflects the code of Updatecli v[0-9.]+ '
-      replacepattern: 'This table reflects the code of Updatecli {{ source "updatecli" }} '
+      file: skills/updatecli/SKILL.md
+      matchpattern: 'updatecli-version: "[0-9.]+"'
+      replacepattern: 'updatecli-version: "{{ source "updatecli" }}"'

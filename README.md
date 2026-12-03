@@ -50,7 +50,7 @@ Or as a standalone skill: copy `skills/updatecli` into `~/.claude/skills/updatec
 
 ## Requirements
 
-You need a shell, `jq` and the `updatecli` CLI (latest release) on your `PATH`. The skill uses `updatecli` to validate and dry run everything it writes, and runs `apply` only when you ask.
+You need a shell, `jq` and the `updatecli` CLI (latest release, at least the one named in `metadata.updatecli-version` of `skills/updatecli/SKILL.md`) on your `PATH`. The skill uses `updatecli` to validate and dry run everything it writes, and runs `apply` only when you ask.
 
 ## Layout
 

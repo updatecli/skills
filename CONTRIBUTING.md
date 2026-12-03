@@ -7,7 +7,7 @@ This repository holds one Agent Skill, `skills/updatecli`, written to the open [
 ## Requirements
 
 - An agent that supports Agent Skills, to load and try the skill.
-- The [`updatecli`](https://www.updatecli.io/docs/prologue/installation/) CLI, latest release. The skill supports only that release, and so should every example you add.
+- The [`updatecli`](https://www.updatecli.io/docs/prologue/installation/) CLI, latest release. The skill supports only that release, and so should every example you add. `metadata.updatecli-version` in `SKILL.md` names it.
 - `jq`, to query the JSON schemas in `skills/updatecli/references/schemas/`.
 
 ## Layout
@@ -140,9 +140,10 @@ The version follows [semantic versioning](https://semver.org/) and lives in two 
 
 To release:
 
-1. Bump `metadata.version` in `skills/updatecli/SKILL.md` and `version` in `.claude-plugin/plugin.json`, and commit both as `chore: release X.Y.Z`.
-2. Tag the commit: `git tag -a vX.Y.Z -m "updatecli skill X.Y.Z"`.
-3. Push the branch and the tag: `git push --follow-tags`.
+1. Check that `metadata.updatecli-version` in `skills/updatecli/SKILL.md` names the latest Updatecli release, and that the skill was checked against it. The `updatecli-reference-version` pipeline opens a pull request to bump it after each Updatecli release; review the crawler table of `references/autodiscovery.md` and the token table of S2 in `references/conventions.md` against that release before merging it. Do not release a skill that relies on a command or field newer than that version.
+2. Bump `metadata.version` in `skills/updatecli/SKILL.md` and `version` in `.claude-plugin/plugin.json`, and commit both as `chore: release X.Y.Z`.
+3. Tag the commit: `git tag -a vX.Y.Z -m "updatecli skill X.Y.Z"`.
+4. Push the branch and the tag: `git push --follow-tags`.
 
 ## Other ways to contribute
 

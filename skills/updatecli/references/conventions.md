@@ -292,6 +292,65 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 - **Check:** each ecosystem detected in the repository is covered by a published policy, or by local manifests for N3 or on purpose; no older `<name>/autodiscovery` policy is used where an `autodiscovery/<name>` one exists.
 - **Audit severity:** info. Local manifests kept on purpose or for N3 are never a defect.
 
+### P4. An ecosystem's routine updates use one autodiscovery entry, split with `tracks` and `groups`
+
+- **Applies to:** ecosystems updated through an autodiscovery policy or crawler. Whether an ecosystem uses autodiscovery at all is P3's choice; P4 never asks for an entry where local pipelines cover it.
+- **Rule:** the routine updates of an ecosystem use one autodiscovery entry, and other entries are added only for jobs that entry cannot do (see **Watch for**), such as the security updates entry (A3): `vulnerability` cannot share a crawler with `tracks`, `versionfilter` or `age`. Within the routine entry, express how the crawler splits its updates with the crawler's own settings, not with copies of the entry. Several entries of the same autodiscovery policy or crawler, on the same files, that differ only in:
+  - their `versionfilter` or `age` (one entry for minor updates, another for major ones) become `tracks` (A1) on one entry, each track with the filter and age the old entry had;
+  - their `only` and `ignore` rules, with `groupby: all` on the narrow ones (one entry per family of modules, plus a default entry that ignores them all) become `groups` (N4) on one entry, with the `groupby` the default entry had for the rest. Dependencies matching no group follow `groupby`, so the `ignore` rules that kept the families out of the default entry go away. Remove only those: an `ignore` rule from `commands/hold.md`, which stops a dependency or keeps a held one out of the routine entry (N3), stays.
+
+  Both can apply at once. For example, a Go setup with a minor and a major entry for each of five module families (twelve entries over two compose files) becomes one entry:
+
+  ```yaml
+  - name: Go modules
+    id: golang
+    policy: ghcr.io/updatecli/policies/autodiscovery/golang:<version>@sha256:<digest>
+    valuesinline:
+      pipelineid: golang
+      spec:
+        # The Go version is updated by a local pipeline (N3)
+        onlygomodule: true
+        only:
+          - path: go.mod
+        # Each track keeps the filter and age of the entry it replaces
+        tracks:
+          - name: minor
+            versionfilter:
+              kind: semver
+              pattern: minor
+            age:
+              minimum: 7d
+          - name: major
+            versionfilter:
+              kind: semver
+              pattern: majoronly
+            age:
+              minimum: 7d
+        groups:
+          # Released together by the AWS SDK
+          - name: aws
+            only:
+              - modules:
+                  "github.com/aws/*": ""
+          # sprig depends on semver
+          - name: masterminds
+            only:
+              - modules:
+                  "github.com/Masterminds/*": ""
+  ```
+
+- **Why:** copies of an entry repeat the same policy reference, scope and values, so every change has to be made in each copy, and the `ignore` list of the default entry has to mirror every family by hand: a family added to one list and not the other is updated twice, or not at all. One entry states the split once. Updatecli also knows the tracks and groups belong together: it labels their pipelines (`updatecli.io/track`, `updatecli.io/group`), adds their names to pull request titles, and holds a major update back while a minor one is pending, which separate entries cannot do.
+- **Watch for:**
+  - `tracks` and `groups` need Updatecli v0.125.0 or later everywhere the compose file runs, CI included (M2).
+  - Remove every `versionfilter` and `age` from the crawler level once tracks set them, including those an included compose file passes in its top level `valuesinline`: Updatecli rejects a setting set both on the crawler and in a track.
+  - Behaviour changes, so say so: a later track waits while an earlier one has a pending update for the same dependency (or the same group), where separate entries open both at once. Set `wait: false` on a track to keep the old behaviour.
+  - A group's `only` narrows the crawler's `only`. A group rule that sets the same field as a crawler rule to another value matches nothing: give a group `modules` only, not another `path`.
+  - Pipeline ids change, since they now derive from the one `pipelineid` plus the track and group names. Updatecli opens new pull requests and leaves the old ones; tell the user to close them.
+  - Keep separate entries where they do different jobs: the security updates entry (A3), which cannot take `tracks` and whose scope P4 leaves unchanged; an entry that holds back one dependency on purpose (`commands/hold.md`); entries on different files or `rootdir` values; entries whose `scms`, `actions` or labels differ on purpose.
+  - A track takes any `versionfilter` the old entry used, `regex` or `time` included. Only the relative patterns of A1 (`patch`, `minoronly`, `majoronly`) need semver. Groups suit families of dependencies (N4), never unrelated ones.
+- **Check:** no two entries of the same autodiscovery policy or crawler cover the same files and differ only in `versionfilter`, `age`, `only`, `ignore` or `groupby`, except those listed above.
+- **Audit severity:** info. Report it once per ecosystem, with the entries it would replace and the resulting entry.
+
 ## Git hosting (S)
 
 ### S1. Shared SCM settings live in `updatecli/values.d/scm.yaml`
@@ -473,7 +532,7 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
 
 ### A1. New autodiscovery configurations use `tracks` when versions follow semver
 
-- **Applies to:** configuring a new policy or crawler only (`init`, or a user asking to add one). `audit` does not check it; discuss it only if the user asks about tracks or how versions are chosen.
+- **Applies to:** configuring a new policy or crawler only (`init`, or a user asking to add one). `audit` does not check it; discuss it only if the user asks about tracks or how versions are chosen. The exception is P4, which `audit` checks: merging entries that already split versions by hand into one entry with `tracks` keeps the user's choice, it adds no track they did not ask for.
 - **Rule:** when the ecosystem's versions follow semantic versioning, split the crawler into patch, minor and major tracks:
 
   ```yaml

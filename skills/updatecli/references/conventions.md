@@ -35,7 +35,7 @@ When their needs conflict, the reviewer wins, at the cost of a few small manifes
 
 - **Rule:** name the entry point `updatecli-compose.yaml` and put it at the repository root. Put compose files it `include`s under `updatecli-compose.d/`.
 - **Why:** these are the names SchemaStore maps to the compose schema, and `updatecli-compose.yaml` is the file `updatecli compose` reads when no `-f` flag is given.
-- **Check:** `updatecli compose validate --compose-only` passes from the repository root with no `-f` flag, and every included compose file is under `updatecli-compose.d/`.
+- **Check:** `updatecli compose validate --compose-only` finds the compose file from the repository root with no `-f` flag, and every included compose file is under `updatecli-compose.d/`.
 - **Audit severity:** info.
 
 ### F4. The compose file always offers a local policy
@@ -462,6 +462,7 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
 - **Watch for:**
   - `--only-policy-ids local` still checks every compose file, but leaves the manifests of published policies out. `compose diff` runs those anyway, and a defect in one, which only its maintainers can fix, would otherwise fail every pull request.
   - `compose validate` needs Updatecli v0.126.0 or later where the job runs. An older test job that runs `updatecli manifest validate --strict -c updatecli/updatecli.d -v updatecli/values.d/scm.yaml` checks the local manifests only; suggest `compose validate` when the job's Updatecli is upgraded.
+  - `--strict` fails on every warning of the compose files, such as a missing top level `name`, even with `--only-policy-ids local`. Before switching a test job to `compose validate --strict`, run it locally and fix those warnings in the same change, or the job fails on its first run.
   - Leave `--local-checkout` out of the test job, even though it would let the job read the files of the change. The job rehearses the scheduled apply: it clones with the job's credentials and runs shell targets, such as the `cargo` and `npm` lock file updates, which shows a toolchain missing in CI. The flag skips both. The cost is that a pin the change adds is checked against the branch, where it is not yet: the target fails or the crawler finds nothing until the change is merged. The agent's own dry run (`SKILL.md`) checks it before the pull request.
   - CI keeps changelogs on the jobs that open pull requests, and keeps Udash reports. `--disable-changelog` suits the test job, which only runs `diff` and reads no changelog; `--disable-udash-report` is for the agent's own runs only.
   - The scaffold policy (C1) provides the scheduled apply (`updatecli.yaml`), the refresh and `monitor:active` jobs (the matrix of `updatecli_update.yaml`), and a test job (`updatecli_test.yaml`) that runs `compose diff` without validating first. A scaffolded test job is exempt from the validate step until the scaffold adds it: a hand edit would be reverted on its next run.

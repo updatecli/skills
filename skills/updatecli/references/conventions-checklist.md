@@ -8,7 +8,7 @@ One line per convention of `references/conventions.md`: what it asks, what to ch
 |----|------------|-------|----------------|
 | F1 | Pipeline manifests live under a directory named `updatecli.d` | Every pipeline manifest has `updatecli.d` in its path, or is `updatecli.yaml` or `updatecli.yml` | warning |
 | F2 | Values files live outside `updatecli.d` | Every file under `updatecli.d` is a pipeline manifest, a partial (`_*.yaml`) or a file Updatecli does not count as a manifest, such as `.gitkeep` | error |
-| F3 | The compose file is `updatecli-compose.yaml` at the root | `updatecli compose validate --compose-only` passes with no `-f`; included compose files are under `updatecli-compose.d/` | info |
+| F3 | The compose file is `updatecli-compose.yaml` at the root | `updatecli compose validate --compose-only` finds the compose file with no `-f`; included compose files are under `updatecli-compose.d/` | info |
 | F4 | The compose file always offers a `local` policy | `values` lists `updatecli/values.d/scm.yaml`; an entry `id: local` with `config: updatecli/updatecli.d/` and no values of its own; the directory exists in Git | info |
 | F5 | Updatecli files use `.yaml` | No Updatecli file ends in `.yml` | info |
 | F6 | One pipeline per file, named after its `pipelineid` | Each manifest in `updatecli.d` holds one pipeline, named after its `pipelineid`, or after the folder for a shared one | info |

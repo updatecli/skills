@@ -17,6 +17,8 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
    updatecli pipeline diff --disable-changelog --disable-udash-report --local-checkout -c <manifest> --pipeline-ids <pipelineid>
    ```
 
+   `--local-checkout` reads the working tree, whatever branch is checked out, while the scheduled run reads the branch in `updatecli/values.d/scm.yaml`. Check `git status` and the current branch first. If either differs from that branch in the files the pipeline reads, say which result you are reporting, or run without the flag to see what the scheduled run sees.
+
    A policy entry without an `id` cannot be selected, and `--labels` does not narrow a compose run to one entry. Run that policy on its own instead, with the entry's values files and without the SCM values, so it reads the working tree and never clones:
 
    ```sh

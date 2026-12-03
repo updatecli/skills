@@ -100,7 +100,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
 7. **Verify.** Run, in order, and fix what fails:
    - `updatecli manifest validate --disable-templating -c <file>` on each manifest you wrote (M1).
-   - `updatecli compose validate --strict --only-policy-ids <id>`, or `--only-policy-ids local` for a local pipeline: it checks every compose file, and the manifests of the new cover with their values.
+   - `updatecli compose validate --strict --only-policy-ids <id>`, or `--only-policy-ids local` for a local pipeline: it checks every compose file, and the manifests of the new cover with their values. `--strict` also fails on warnings in files you did not touch, such as a compose file with no top level `name`: report those to the user instead of fixing them, and rerun without `--strict` to check your own change.
    - `updatecli compose show`, to check the new pipeline renders and nothing else changed.
    - A dry run of the new cover only: `updatecli compose diff --disable-changelog --disable-udash-report --local-checkout --only-policy-ids <id>` for a policy entry, or `updatecli compose diff --disable-changelog --disable-udash-report --local-checkout --only-policy-ids local --pipeline-ids <pipelineid>` for a local pipeline.
 

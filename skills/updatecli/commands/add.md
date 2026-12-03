@@ -34,7 +34,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - with an `id` and an identical `valuesinline.pipelineid`, unique across the compose files (N1);
    - read the policy's `values.yaml` before writing `valuesinline`, and scope it with `spec` only when the repository needs it;
    - for a new autodiscovery entry: `tracks` when versions follow semver (A1, A2), and a security updates entry when the crawler supports it (A3);
-   - labels: `release` when it follows one of the user's own releases (L2), `monitor: "active"` only if the user wants it (L1);
+   - labels: `criticality` (L3), from the scan item's `rating`, or rated as `references/criticality.md` describes when there is no scan; `release` when it follows one of the user's own releases (L2);
    - nothing else to change for P2: the `autodiscovery/updatecli` entry picks up the new pin, as long as it covers the compose file you edited.
 
 6. **Or write a local pipeline.** Write it to `updatecli/updatecli.d/<pipelineid>.yaml` (F1, F6), where the `local` entry picks it up (F4). If the compose file has no `local` entry, add it as F4 shows.
@@ -45,7 +45,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - When the source returns `v1.2.3` and the file holds `1.2.3`, add a `trimprefix` transformer on the source or target.
    - SCM and action: write the provider as a literal and read `owner`, `repository` and `branch` from `updatecli/values.d/scm.yaml` (S1, S3), with no token in the file (S2). Use only `scmid` and `sourceid` values defined in the manifest.
    - `version` when the pipeline uses a recent setting (M2), and the file valid YAML before templating (M1).
-   - Labels as for a policy entry: `release` for the user's own releases (L2).
+   - Labels as for a policy entry: `criticality` (L3), and `release` for the user's own releases (L2).
 
    Shape, for a tool pinned in a Dockerfile and a Makefile:
 

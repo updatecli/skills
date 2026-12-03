@@ -44,7 +44,9 @@ Review the Updatecli setup of a repository and report what is wrong, stale or mi
    - Check every convention listed in `references/conventions-checklist.md` with an audit severity, and use that severity. Before reporting a finding, read that convention's section in `references/conventions.md`, which holds its exceptions. Cite the convention id in the finding. N3 and C2 are reported under Hygiene below; do not report them twice. Skip the "New autodiscovery configurations" area (A1 to A3), which applies to new configuration only, unless the user asked about them.
 
    **Labels**
-   - Apply L1 and L2. Point out pipelines that track the user's own releases without a `release` label, and `monitor` values other than `active`.
+   - Apply L1, L2 and L3. Point out pipelines that track the user's own releases without a `release` label.
+   - For each pipeline or policy entry Updatecli runs without a `criticality` label, read how the repository uses what it updates and suggest a level with its reason in one line, as `references/criticality.md` describes (info, L3). Rate an autodiscovery entry by the most critical dependency it updates, and give the spread. Report a value other than the five levels as a warning. Skip policies that do not accept `pipeline.labels`, and pins Dependabot or Renovate update.
+   - A `monitor` label is retired (L1): suggest the L3 level that replaces it, and the CI label jobs to change.
 
    **Hygiene**
    - Duplicate pipelines updating the same file.

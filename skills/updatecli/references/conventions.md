@@ -346,7 +346,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   - Behaviour changes, so say so: a later track waits while an earlier one has a pending update for the same dependency (or the same group), where separate entries open both at once. Set `wait: false` on a track to keep the old behaviour.
   - A group's `only` narrows the crawler's `only`. A group rule that sets the same field as a crawler rule to another value matches nothing: give a group `modules` only, not another `path`.
   - Pipeline ids change, since they now derive from the one `pipelineid` plus the track and group names. Updatecli opens new pull requests and leaves the old ones; tell the user to close them.
-  - Keep separate entries where they do different jobs: the security updates entry (A3), which cannot take `tracks` and whose scope P4 leaves unchanged; an entry that holds back one dependency on purpose (`commands/hold.md`); entries on different files or `rootdir` values; entries whose `scms`, `actions` or labels differ on purpose.
+  - Keep separate entries where they do different jobs: the security updates entry (A3), which cannot take `tracks` and whose scope P4 leaves unchanged; an entry that holds back one dependency on purpose (`commands/hold.md`); entries on different files or `rootdir` values; entries whose `scms`, `actions` or labels differ on purpose, such as their `criticality` (L3).
   - A track takes any `versionfilter` the old entry used, `regex` or `time` included. Only the relative patterns of A1 (`patch`, `minoronly`, `majoronly`) need semver. Groups suit families of dependencies (N4), never unrelated ones.
 - **Check:** no two entries of the same autodiscovery policy or crawler cover the same files and differ only in `versionfilter`, `age`, `only`, `ignore` or `groupby`, except those listed above.
 - **Audit severity:** info. Report it once per ecosystem, with the entries it would replace and the resulting entry.
@@ -463,13 +463,12 @@ Labels are set with the top level `labels` key of a pipeline, or with `valuesinl
 
 Not every published policy accepts `pipeline.labels` (as of this writing, `autodiscovery/all`, `pulumi`, `releasepost/releasepost`, `golangci-lint/githubaction`, and the `hugo`, `nodejs` and `npm` Netlify or GitHub Action policies do not); check its `values.yaml` before relying on a label.
 
-### L1. `monitor: "active"` marks pipelines to watch closely
+### L1. `monitor: "active"` marks pipelines to watch closely (retired)
 
-- **Rule:** add `monitor: "active"` to pipelines whose updates should be checked and handled as soon as possible. Do not write `monitor: "passive"`: passive is what no label means.
-- **Why:** it separates the few pipelines someone must act on quickly from the many that can wait, so dashboards and alerts can focus on them. Leaving the default implicit keeps the label meaningful: if it is present, it matters.
-- **When to use it:** ask the user which updates they need to react to quickly. A good default to suggest is the security updates entries (A3).
-- **Check:** `monitor`, when present, is `active`.
-- **Audit severity:** info for `monitor: "passive"` (remove it, it is the default); warning for any other value.
+- **Retired:** replaced by L3. `criticality: "critical"`, or `"high"`, marks the pipelines to watch closely, and also records how much the project depends on them. Do not write `monitor` in new configuration.
+- **Migrate:** rate each pipeline that carries `monitor` per L3, rather than assuming `high`, and remove `monitor`. Replace each CI job or matrix leg that runs `--labels monitor:active` with one per watched level, `--labels criticality:critical` and `--labels criticality:high`: `--labels` keeps one value per key, so one run cannot select both.
+- **Check:** no pipeline carries a `monitor` label, and no CI job selects `monitor:active`.
+- **Audit severity:** info. Give the suggested L3 level and the CI change in the same finding.
 
 ### L2. `release: "<name>"` marks pipelines tied to an internal release
 
@@ -479,12 +478,26 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
 - **Check:** every pipeline whose source tracks an internal release carries a `release` label; all pipelines for one release use the same value.
 - **Audit severity:** info.
 
+### L3. `criticality: "<level>"` says how much the project depends on what a pipeline updates
+
+- **Rule:** pipelines and policy entries carry `criticality` with one of `none`, `low`, `medium`, `high` or `critical`, lowercase and quoted, as `references/criticality.md` defines them. Rate what the pipeline updates by how this repository uses it; never copy a level from another repository.
+- **Why:** the same dependency can be critical in one project and minor in another, so the rating has to live with the project. Reviewers and Udash can then sort and filter updates by impact, and CI can run the most critical pipelines more often: `updatecli compose apply --labels criticality:critical`. Five levels are coarse enough that two reviewers usually agree on one, and `--labels` selects each level by its exact value.
+- **When to use it:**
+  - `scan` rates every item, `add` and `init` write the label, `audit` suggests it for pipelines and entries that lack it.
+  - Some policies do not accept `pipeline.labels` (see the note above); for those, say so rather than suggest the label.
+  - An autodiscovery entry takes the level of the most critical dependency it updates. Splitting it into entries with their own labels is allowed (P4) but never required.
+  - A security updates entry (A3) is at least `high`.
+  - It replaces L1 to mark pipelines to watch closely: a label job for `critical`, and one for `high` if wanted (C2).
+- **Watch for:** `--labels` keeps one value per key: `--labels criticality:critical,criticality:high`, or the flag given twice, selects only the last value. Select several levels with one run, CI job or matrix leg per level.
+- **Check:** every pipeline and policy entry that accepts labels has `criticality`, with one of the five levels.
+- **Audit severity:** info for a missing label, with the suggested level and the reason in one line; warning for any other value.
+
 ## Continuous integration (C)
 
 ### C1. GitHub workflows come from the scaffold policy, when that loses nothing
 
 - **Rule:** on GitHub, install and maintain the Updatecli workflows with the `updatecli/githubaction/scaffold` policy (see `references/policies-catalogue.md`), but only when doing so is not a regression. It writes `updatecli.yaml` (`compose apply` on release, schedule and manual runs), `updatecli_test.yaml` (`compose diff` on pull requests) and `updatecli_update.yaml` (refreshes existing pull requests) in `gha.workflow_dir`, and keeps their action digests and Updatecli version current.
-  - **No Updatecli workflow yet:** the repository is on GitHub when `scm.kind` is `github` in `updatecli/values.d/scm.yaml`, or its git remote is on `github.com`; a `.github/` folder alone does not prove it. Updatecli may already run from somewhere else, such as a central bot repository or another scheduler, so ask before treating the missing workflow as a gap. If nothing runs it, offer the scaffold. Set `gha.auth: token` unless the repository already has the `UPDATECLIBOT_APP_*` secrets: the default, `app`, fails until they exist. Enable `gha.golang` or `gha.npm` when the crawlers need those toolchains, and add the `--labels=monitor:active` matrix leg to `gha.update.matrix` when pipelines use L1. If the repository needs something the scaffold cannot set up, such as `uv` for a Python uv project (A2), a registry login, a self-hosted runner or extra environment variables, write the workflow by hand instead, or point `template_path` at a customised copy of the template.
+  - **No Updatecli workflow yet:** the repository is on GitHub when `scm.kind` is `github` in `updatecli/values.d/scm.yaml`, or its git remote is on `github.com`; a `.github/` folder alone does not prove it. Updatecli may already run from somewhere else, such as a central bot repository or another scheduler, so ask before treating the missing workflow as a gap. If nothing runs it, offer the scaffold. Set `gha.auth: token` unless the repository already has the `UPDATECLIBOT_APP_*` secrets: the default, `app`, fails until they exist. Enable `gha.golang` or `gha.npm` when the crawlers need those toolchains, and add one matrix leg to `gha.update.matrix` per watched level, `--labels=criticality:critical` and `--labels=criticality:high`, when pipelines use L3. If the repository needs something the scaffold cannot set up, such as `uv` for a Python uv project (A2), a registry login, a self-hosted runner or extra environment variables, write the workflow by hand instead, or point `template_path` at a customised copy of the template.
   - **Bootstrap the first workflows locally.** The compose entry only acts when something runs `updatecli compose apply`, and with no workflow yet nothing does. So, once the user agrees, also write the workflows straight away: run the policy by its reference, with the same pinned tag and digest and the same values as the compose entry, but without the repository's values files. The policy then keeps its default `scm.enabled: false`, so `apply` writes the files to the working tree and never clones, pushes or opens a pull request:
 
     ```sh
@@ -516,7 +529,7 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
 
   2. **Scheduled apply**, every few days, weeks or months, as the project prefers: `updatecli compose apply`. It finds every update and opens the pull requests.
   3. **Refresh**, on every change to the default branch: `updatecli compose apply --existing-only`. It updates and rebases the pull requests Updatecli already opened, and opens no new ones.
-  4. **Label jobs**, only where the project uses labels (L1, L2), on the trigger that fits them: `updatecli compose apply --labels monitor:active` more often than the scheduled apply, `updatecli compose apply --labels release:<name>` when that release is published.
+  4. **Label jobs**, only where the project uses labels (L2, L3), on the trigger that fits them: `updatecli compose apply --labels criticality:critical` more often than the scheduled apply, with a second job for `criticality:high` if wanted, since one run selects one value per key; `updatecli compose apply --labels release:<name>` when that release is published.
 - **Why:** whoever maintains the Updatecli setup may not have the confidence, knowledge or permission to change the CI configuration. With `updatecli compose`, adding a pipeline is a change to `updatecli-compose.yaml` or `updatecli/updatecli.d/`, never to CI. `compose validate` takes seconds and catches a broken compose file or manifest before the slower `compose diff`, which renders and runs every pipeline. The first scheduled run can open many pull requests, since it finds every pending update at once. The refresh job keeps those pull requests ready to merge as the branch moves, without waiting for the next scheduled run.
 - **Watch for:**
   - `--only-policy-ids local` still checks every compose file, but leaves the manifests of published policies out. `compose diff` runs those anyway, and a defect in one, which only its maintainers can fix, would otherwise fail every pull request.
@@ -524,7 +537,7 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
   - `--strict` fails on every warning of the compose files, such as a missing top level `name`, even with `--only-policy-ids local`. Before switching a test job to `compose validate --strict`, run it locally and fix those warnings in the same change, or the job fails on its first run.
   - Leave `--local-checkout` out of the test job, although it would let the job read the files of the change. The job rehearses the scheduled apply: it clones with the job's credentials and runs shell targets, such as the `cargo` and `npm` lock file updates, so a toolchain missing in CI shows up there. The flag skips both. The cost is that a pin the change adds is checked against the branch, where it is not yet: the target fails or the crawler finds nothing until the change is merged. The agent's own dry run (`SKILL.md`) checks it before the pull request.
   - CI keeps changelogs on the jobs that open pull requests, and keeps Udash reports. `--disable-changelog` suits the test job, which only runs `diff` and reads no changelog; `--disable-udash-report` is for the agent's own runs only.
-  - The scaffold policy (C1) provides the scheduled apply (`updatecli.yaml`), the refresh and `monitor:active` jobs (the matrix of `updatecli_update.yaml`), and a test job (`updatecli_test.yaml`) that runs `compose diff` without validating first. A scaffolded test job is exempt from the validate step until the scaffold adds it: a hand edit would be reverted on its next run.
+  - The scaffold policy (C1) provides the scheduled apply (`updatecli.yaml`), the refresh and label jobs (the matrix of `updatecli_update.yaml`), and a test job (`updatecli_test.yaml`) that runs `compose diff` without validating first. A scaffolded test job is exempt from the validate step until the scaffold adds it: a hand edit would be reverted on its next run.
 - **Check:** in a repository with a compose file, every CI job that runs Updatecli uses `updatecli compose`; a test job, a scheduled `compose apply` and a `compose apply --existing-only` job exist; a hand written test job runs `compose validate --strict` (or the older `manifest validate --strict`) before `compose diff`.
 - **Audit severity:** info.
 

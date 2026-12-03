@@ -24,7 +24,7 @@ Load the matching file before doing anything else:
 |---------|------|---------|
 | `init` | `commands/init.md` | Bootstrap Updatecli in a repository that has none |
 | `audit` | `commands/audit.md` | Review existing manifests and report findings |
-| `scan` | `commands/scan.md` | Find every value in the repository that can go stale, rate it from 1 to 5 and save the list to `updatecli/scan.yaml` |
+| `scan` | `commands/scan.md` | Find every value in the repository that can go stale, rate how critical it is and save the list to `updatecli/scan.yaml` |
 | `add` | `commands/add.md` | Cover one more dependency, file or tool with a policy or a local pipeline |
 | `hold` | `commands/hold.md` | Stop updating a dependency, or cap, skip or delay its versions, on purpose and visibly |
 | `policy` | `commands/policy.md` | Write a new policy, validate it and publish it to the user's own registry |
@@ -46,6 +46,7 @@ Load only what the task needs:
 - `references/policies.md`: choosing, configuring and pinning published policies.
 - `references/policies-catalogue.md`: every published policy with a recent version. A synced copy of the upstream catalogue; never edit it by hand.
 - `references/deprecations.adoc`: every deprecated Updatecli command, key and value, with what to write instead. A synced copy of the Updatecli deprecations page; never edit it by hand.
+- `references/criticality.md`: the levels of the `criticality` label, from `none` to `critical`, and how to rate a dependency by how the repository uses it.
 - `references/conventions-checklist.md`: one line per convention, with its check and audit severity. Start here to find which conventions apply.
 - `references/conventions.md`: each convention in full, with its reason and exceptions. Read the section of every convention that applies before writing or moving an Updatecli file, or before reporting a finding against it; each starts with a heading such as `### F2.`.
 

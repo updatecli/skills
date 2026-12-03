@@ -90,9 +90,9 @@ targets:
 
 | Command | Use |
 |---------|-----|
-| `updatecli version` | Check the CLI is installed and which version |
+| `updatecli version` | Check the CLI is installed and is the latest release: an outdated one prints `A new release is available` with the latest version |
 | `updatecli manifest validate -c <path> [--strict]` | Schema validation of manifests |
-| `updatecli compose validate [--strict] [--compose-only]` | Checks the compose file and every file it includes, then the manifests of its policies, local and published, with their values. Unknown keys and missing paths are errors; a missing name, an empty policy or a reused `id` are warnings, which `--strict` turns into errors. `--compose-only` checks the compose files alone, without pulling policies. Narrow it with `--only-policy-ids`: the compose files are still checked whole. Needs Updatecli v0.126.0 or later |
+| `updatecli compose validate [--strict] [--compose-only]` | Checks the compose file and every file it includes, then the manifests of its policies, local and published, with their values. Unknown keys and missing paths are errors; a missing name, an empty policy or a reused `id` are warnings, which `--strict` turns into errors. `--compose-only` checks the compose files alone, without pulling policies. Narrow it with `--only-policy-ids`: the compose files are still checked whole |
 | `updatecli manifest show -c <path>` / `updatecli compose show` | Render manifests after templating |
 | `updatecli pipeline diff -c <path>` / `updatecli compose diff` | Dry run: what would change. When the agent runs it, add `--disable-udash-report`, and `--disable-changelog` unless the changelog is needed |
 | `updatecli pipeline apply -c <path>` / `updatecli compose apply` | Make the changes. Only when the user asks. Keeps the changelog in pull requests unless `--disable-changelog` is set |

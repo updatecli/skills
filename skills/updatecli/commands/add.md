@@ -35,6 +35,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - read the policy's `values.yaml` before writing `valuesinline`, and scope it with `spec` only when the repository needs it;
    - for a new autodiscovery entry: `tracks` when versions follow semver (A1, A2), and a security updates entry when the crawler supports it (A3);
    - labels: `release` when it follows one of the user's own releases (L2), `monitor: "active"` only if the user wants it (L1);
+   - when the repository requires a sign-off (S4): if the policy's `updatecli.d/_scm*.yaml` partials read `.scm.commitmessage.footers`, make sure `scm.yaml` sets it with the same identity as `scm.user` and `scm.email`; otherwise tell the user its pull requests carry no sign-off until the policy supports one;
    - nothing else to change for P2: the `autodiscovery/updatecli` entry picks up the new pin, as long as it covers the compose file you edited.
 
 6. **Or write a local pipeline.** Write it to `updatecli/updatecli.d/<pipelineid>.yaml` (F1, F6), where the `local` entry picks it up (F4). If the compose file has no `local` entry, add it as F4 shows.
@@ -43,7 +44,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - Pick the source kind for where releases are published, such as `githubrelease`, `dockerimage`, `helmchart` or `golang`, and select versions with a `versionfilter` (`references/manifest-basics.md`). Add an `age` minimum if the user wants a cooldown.
    - Pick the target kind for the file's format, so it edits exactly one value: `dockerfile` with an `ARG` or `ENV` matcher, `yaml` with a `$.` key, `json`, `toml`, `toolversions` for `.tool-versions`, `file` with `matchpattern` and `replacepattern` for the rest, such as Makefiles, scripts, `.nvmrc` or the README. Make the pattern specific enough to match only the pin. Query the schema for the fields of the kind you picked (`references/manifest-basics.md`) rather than guessing.
    - When the source returns `v1.2.3` and the file holds `1.2.3`, add a `trimprefix` transformer on the source or target.
-   - SCM and action: write the provider as a literal and read `owner`, `repository` and `branch` from `updatecli/values.d/scm.yaml` (S1, S3), with no token in the file (S2). When the repository requires a sign-off, build `commitmessage.footers` from `scm.user` and `scm.email`, and set those two in `scm.yaml` if they are missing (S4). Use only `scmid` and `sourceid` values defined in the manifest.
+   - SCM and action: write the provider as a literal and read `owner`, `repository` and `branch` from `updatecli/values.d/scm.yaml` (S1, S3), with no token in the file (S2). When the user confirms the repository requires a sign-off (S4 lists the signs; ask, do not assume), set `user: '{{ .scm.user }}'` and `email: '{{ .scm.email }}'` on the SCM `spec`, so they are the commit author, and build `commitmessage.footers` from the same two values; set them in `scm.yaml` if they are missing. With `commitusingapi: true` on GitHub, they must name the token's identity (S4). Use only `scmid` and `sourceid` values defined in the manifest.
    - `version` when the pipeline uses a recent setting (M2), and the file valid YAML before templating (M1).
    - Labels as for a policy entry: `release` for the user's own releases (L2).
 

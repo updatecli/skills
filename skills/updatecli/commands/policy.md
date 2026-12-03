@@ -51,7 +51,30 @@ This command is for the user's own policies. To contribute a policy to github.co
 
    - **Several providers:** one partial per provider, `updatecli.d/_scm.<kind>.yaml`, each wrapped in `# {{ if and .scm.enabled (eq .scm.kind "<kind>") }}` … `# {{ end }}`, and every `scmid` wrapped in `# {{ if .scm.enabled }}`. Default `scm.enabled` to `false` in `values.yaml`, so the policy changes the working tree only until a repository turns the SCM on.
    - **Tokens (S2):** set no `token` for `github`, `githubsearch`, `gitea` or `azuredevops`, which read theirs from the environment, including a GitHub App. For `gitlab`, `bitbucket` and `stash`, read it as `token: '{{ requiredEnv .scm.env_token }}'` with an `env_token` default in `values.yaml`.
-   - **Sign-off (S4):** read `user` and `email` from the `scm` values, and `commitmessage.footers` from `.scm.commitmessage.footers`, behind `# {{ if .scm.commitmessage.footers }}` … `# {{ end }}`, so a repository that requires a `Signed-off-by` trailer can use the policy.
+   - **Sign-off (S4):** let a repository that requires a `Signed-off-by` trailer use the policy. Read `user`, `email` and `commitmessage.footers` from the `scm` values, each behind its own guard, and declare them in `values.yaml` with empty defaults, so users can see that the policy reads them.
+
+     ```yaml
+     spec:
+       # {{ if .scm.user }}
+       user: '{{ .scm.user }}'
+       # {{ end }}
+       # {{ if .scm.email }}
+       email: '{{ .scm.email }}'
+       # {{ end }}
+       commitmessage:
+         # {{ if .scm.commitmessage.footers }}
+         footers: '{{ .scm.commitmessage.footers }}'
+         # {{ end }}
+     ```
+
+     ```yaml
+     # values.yaml
+     scm:
+       user: ""
+       email: ""
+       commitmessage:
+         footers: ""
+     ```
    - Pull request settings come from values: `merge.strategy` (never the deprecated `automerge`), `labels`. Leave the action `title` unset so the pull request takes the pipeline name (N2).
 
 4. **Write the pipelines.**

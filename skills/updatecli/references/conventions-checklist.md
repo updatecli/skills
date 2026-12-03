@@ -8,7 +8,7 @@ One line per convention of `references/conventions.md`: what it asks, what to ch
 |----|------------|-------|----------------|
 | F1 | Pipeline manifests live under a directory named `updatecli.d` | Every pipeline manifest has `updatecli.d` in its path, or is `updatecli.yaml` or `updatecli.yml` | warning |
 | F2 | Values files live outside `updatecli.d` | Every file under `updatecli.d` is a pipeline manifest, a partial (`_*.yaml`) or a file Updatecli does not count as a manifest, such as `.gitkeep` | error |
-| F3 | The compose file is `updatecli-compose.yaml` at the root | `updatecli compose show` works with no `-f`; included compose files are under `updatecli-compose.d/` | info |
+| F3 | The compose file is `updatecli-compose.yaml` at the root | `updatecli compose validate --compose-only` passes with no `-f`; included compose files are under `updatecli-compose.d/` | info |
 | F4 | The compose file always offers a `local` policy | `values` lists `updatecli/values.d/scm.yaml`; an entry `id: local` with `config: updatecli/updatecli.d/` and no values of its own; the directory exists in Git | info |
 | F5 | Updatecli files use `.yaml` | No Updatecli file ends in `.yml` | info |
 | F6 | One pipeline per file, named after its `pipelineid` | Each manifest in `updatecli.d` holds one pipeline, named after its `pipelineid`, or after the folder for a shared one | info |
@@ -16,7 +16,7 @@ One line per convention of `references/conventions.md`: what it asks, what to ch
 | F8 | Compose values go where they are shared | Shared files listed once at the top level; no long or repeated `valuesinline`; no secret in `valuesinline` | info; error for a secret in `valuesinline` |
 | M1 | `.yaml` manifests stay valid YAML before templating | `updatecli manifest validate --disable-templating -c <file>` passes; a `.tpl` only when plain YAML cannot express it | warning; info for a `.tpl` that could be YAML |
 | M2 | Hand written pipelines declare the Updatecli version they need | A pipeline using a setting from the M2 table sets `version` to at least that release | warning |
-| N1 | A policy entry's `id` and `pipelineid` are the same kebab-case name | Every entry but `local` has an `id` matching `^[a-z0-9]+(-[a-z0-9]+)*$` and an equal `valuesinline.pipelineid`, unique across compose files | warning for a missing, duplicated or `/` `pipelineid`; info otherwise |
+| N1 | A policy entry's `id` and `pipelineid` are the same kebab-case name | Every entry but `local` has an `id` matching `^[a-z0-9]+(-[a-z0-9]+)*$` and an equal `valuesinline.pipelineid`, unique across compose files (`compose validate` warns on a reused `id`) | warning for a missing, duplicated or `/` `pipelineid`; info otherwise |
 | N2 | Pipeline names follow conventional commits | Every hand written `name` matches `^[a-z]+(\([a-z0-9.-]+\))?: .+` | info |
 | N3 | Versions that must change together land in one pull request | No pin is updated by two pipelines; pins that must match are not split across pull requests; a shared `pipelineid` has identical `scms` and `actions`, in one folder | warning for a pin updated twice; info otherwise |
 | N4 | Related dependencies may share a group | Each crawler group matches one project, vendor or chain of dependencies; no group mixes unrelated dependencies | info |
@@ -29,7 +29,7 @@ One line per convention of `references/conventions.md`: what it asks, what to ch
 | L1 | `monitor: "active"` marks pipelines to watch closely | `monitor`, when present, is `active` | info for `passive`; warning for any other value |
 | L2 | `release: "<name>"` marks pipelines tied to an internal release | Pipelines tracking the user's own releases carry one consistent `release` label | info |
 | C1 | GitHub workflows come from the scaffold policy, when that loses nothing | A GitHub repository has a workflow running Updatecli, unless it runs elsewhere; never both `updatecli/githubaction/scaffold` and `updatecli/githubaction`; no hand written twin of a scaffolded workflow | error for both policies or two workflows running the same `compose apply`; info to suggest the scaffold |
-| C2 | CI runs `updatecli compose`, in a few jobs with distinct roles | With a compose file: CI uses `updatecli compose`, not `updatecli pipeline`; a test job (validate `--strict` when `updatecli/updatecli.d/` holds a manifest, then `compose diff`), a scheduled `compose apply` and a `compose apply --existing-only` job exist; label jobs where labels are used; a scaffolded test job is exempt from the validate step | info |
+| C2 | CI runs `updatecli compose`, in a few jobs with distinct roles | With a compose file: CI uses `updatecli compose`, not `updatecli pipeline`; a test job (`compose validate --strict`, then `compose diff`), a scheduled `compose apply` and a `compose apply --existing-only` job exist; label jobs where labels are used; a scaffolded test job is exempt from the validate step | info |
 | A1 | New autodiscovery configurations use `tracks` when versions follow semver | New configurations only | none |
 | A2 | New Python (pyproject) configurations use `tracks` for uv projects | New configurations only | none |
 | A3 | New autodiscovery configurations add a security updates entry | New configurations only | none |

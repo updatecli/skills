@@ -84,14 +84,15 @@ targets:
 
 ## Compose
 
-`updatecli-compose.yaml` lists policies (OCI refs or local folders via `config:`) and shared values, and can `include` other compose files. `updatecli compose show|diff|apply` work on it, filtered by `--only-policy-ids`, `--ignored-policy-ids` and `--labels`.
+`updatecli-compose.yaml` lists policies (OCI refs or local folders via `config:`) and shared values, and can `include` other compose files. `updatecli compose validate|show|diff|apply` work on it, filtered by `--only-policy-ids`, `--ignored-policy-ids` and `--labels`.
 
 ## Commands the skill relies on
 
 | Command | Use |
 |---------|-----|
 | `updatecli version` | Check the CLI is installed and which version |
-| `updatecli manifest validate -c <path> [--strict]` | Schema validation |
+| `updatecli manifest validate -c <path> [--strict]` | Schema validation of manifests |
+| `updatecli compose validate [--strict] [--compose-only]` | Checks the compose file and every file it includes, then the manifests of its policies, local and published, with their values. Unknown keys and missing paths are errors; a missing name, an empty policy or a reused `id` are warnings, which `--strict` turns into errors. `--compose-only` checks the compose files alone, without pulling policies. Narrow it with `--only-policy-ids`: the compose files are still checked whole. Needs Updatecli v0.126.0 or later |
 | `updatecli manifest show -c <path>` / `updatecli compose show` | Render manifests after templating |
 | `updatecli pipeline diff -c <path>` / `updatecli compose diff` | Dry run: what would change. When the agent runs it, add `--disable-udash-report`, and `--disable-changelog` unless the changelog is needed |
 | `updatecli pipeline apply -c <path>` / `updatecli compose apply` | Make the changes. Only when the user asks. Keeps the changelog in pull requests unless `--disable-changelog` is set |

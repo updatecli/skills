@@ -20,7 +20,7 @@ Do not use `updatecli manifest upgrade`. In the latest release it loads no manif
 2. **Record the starting point.** Run `updatecli compose diff --disable-changelog --disable-udash-report` (or `updatecli pipeline diff --disable-changelog --disable-udash-report -c <path>`) and keep the run summary: the pipelines and their results. The upgrade must not change them.
 
 3. **Find what is deprecated.** No single command reports everything, so use all three:
-   - `updatecli manifest validate --experimental --strict -c <manifest>` (with `-v` for its values files). It names deprecated keys and fails on them: `scmID`, `sourceID`, `depends_on`, `conditionids`, a top level `title`, camelCase transformers, `kind: github` or `kind: gitea` on an action.
+   - `updatecli compose validate --experimental --strict --only-policy-ids local` with a compose file, which reads each local manifest with its values; otherwise `updatecli manifest validate --experimental --strict -c <manifest>` (with `-v` for its values files). It names deprecated keys and fails on them: `scmID`, `sourceID`, `depends_on`, `conditionids`, a top level `title`, camelCase transformers, `kind: github` or `kind: gitea` on an action.
    - The `WARNING` lines of the dry run from step 2, or of `updatecli manifest show --disable-prepare -c <manifest>`, which needs no clone: a `yaml` key without the `$.` prefix, a `json`, `toml` or `csv` resource on the `dasel/v1` default, `automerge`, `update-compose.yaml`.
    - Reading the files, for what no command reports: `commitmessage.title`; `updatecli diff`, `updatecli apply`, `updatecli prepare` and `updatecli show` in CI and scripts; `updatecli/updatecli-action` on the `v1` or `v2` branch. Check `references/deprecations.adoc` for anything else the files use.
 
@@ -38,6 +38,6 @@ Do not use `updatecli manifest upgrade`. In the latest release it loads no manif
    - Replace deprecated commands in CI: `updatecli diff` and `updatecli apply` become `updatecli compose diff` and `updatecli compose apply` when the repository has a compose file (C2), `updatecli pipeline diff` and `updatecli pipeline apply` otherwise, and so on. Pin `updatecli/updatecli-action` to a release, by tag and digest. When the workflows come from the `updatecli/githubaction/scaffold` policy, do not edit them: they are regenerated on its next run (C1).
    - A deprecated form inside a published policy is fixed upstream: bump the pin to a release that no longer uses it.
 
-6. **Verify.** `updatecli manifest validate --experimental --strict` passes on every edited manifest, no deprecation `WARNING` remains in the dry run, and the dry run gives the same pipelines and results as in step 2. A difference is a regression unless the edit meant it, such as a policy bump that finds new updates: say which.
+6. **Verify.** The validate command of step 3 passes on every edited manifest, no deprecation `WARNING` remains in the dry run, and the dry run gives the same pipelines and results as in step 2. A difference is a regression unless the edit meant it, such as a policy bump that finds new updates: say which.
 
 7. **Report.** What changed, per file. What was left, and why: the user declined it, or it needs a decision, such as a dasel key you could not verify. What still warns, if anything.

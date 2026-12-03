@@ -35,7 +35,7 @@ When their needs conflict, the reviewer wins, at the cost of a few small manifes
 
 - **Rule:** name the entry point `updatecli-compose.yaml` and put it at the repository root. Put compose files it `include`s under `updatecli-compose.d/`.
 - **Why:** these are the names SchemaStore maps to the compose schema, and `updatecli-compose.yaml` is the file `updatecli compose` reads when no `-f` flag is given.
-- **Check:** `updatecli compose show` works from the repository root with no `-f` flag, and every included compose file is under `updatecli-compose.d/`.
+- **Check:** `updatecli compose validate --compose-only` passes from the repository root with no `-f` flag, and every included compose file is under `updatecli-compose.d/`.
 - **Audit severity:** info.
 
 ### F4. The compose file always offers a local policy
@@ -173,7 +173,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
 - **Rule:** give every policy entry in a compose file an `id`, and set its `valuesinline.pipelineid` to the same value. Use `<ecosystem>[-<purpose>]` in kebab-case: lowercase letters, digits and `-`, with no `/` and no `_`. For example `golang` for routine Go updates and `golang-vulnerability` for its security entry (A3). The `local` entry (F4) is the exception: its pipelines carry their own `pipelineid` (F6).
 - **Why:** the `id` is what `--only-policy-ids` and `--ignored-policy-ids` select, and the `pipelineid` drives branch names (`updatecli_<branch>_<pipelineid>`), pull request reuse and Udash identity; one name for both keeps them easy to match. `/` can break branches: git cannot hold `updatecli_main_golang` and `updatecli_main_golang/vulnerability` together. `_` is the separator Updatecli itself uses in generated ids (`<pipelineid>_<crawler>_<track>`), so it would make those ambiguous. Two entries of the same policy without distinct `pipelineid` values generate the same ids and fight over the same pull requests.
-- **Check:** every policy entry other than `local` has an `id` matching `^[a-z0-9]+(-[a-z0-9]+)*$` and a `valuesinline.pipelineid` equal to it; ids are unique in the compose file and its includes.
+- **Check:** every policy entry other than `local` has an `id` matching `^[a-z0-9]+(-[a-z0-9]+)*$` and a `valuesinline.pipelineid` equal to it; ids are unique in the compose file and its includes, which `updatecli compose validate` reports as a warning.
 - **Audit severity:** warning for a missing or duplicated `pipelineid`, or one containing `/`; info otherwise.
 
 ### N2. Pipeline names follow conventional commits
@@ -447,22 +447,23 @@ Not every published policy accepts `pipeline.labels` (as of this writing, `autod
 
 - **Applies to:** repositories with an `updatecli-compose.yaml`. A repository without one keeps running `updatecli pipeline` until it adds a compose file (F3, F4); suggest adding one, as info.
 - **Rule:** CI calls `updatecli compose`, never `updatecli pipeline`, and splits the work into jobs that each have one role:
-  1. **Test**, on every change to the Updatecli files, such as a pull request: validate the local manifests first, then dry run everything. Skip the validate step while `updatecli/updatecli.d/` holds no manifest, only `.gitkeep`, as in a setup made only of policies: `validate` then fails with `no Updatecli manifest detected`.
+  1. **Test**, on every change to the Updatecli files, such as a pull request: validate the compose files and the local manifests first, then dry run everything. While `updatecli/updatecli.d/` holds no manifest, only `.gitkeep`, as in a setup made only of policies, validate with `--compose-only` instead of `--only-policy-ids local`, which then fails with `no Updatecli manifest detected`.
 
      ```sh
-     updatecli manifest validate --strict -c updatecli/updatecli.d -v updatecli/values.d/scm.yaml
+     updatecli compose validate --strict --only-policy-ids local
      updatecli compose diff --disable-changelog
      ```
 
   2. **Scheduled apply**, every few days, weeks or months, as the project prefers: `updatecli compose apply`. It finds every update and opens the pull requests.
   3. **Refresh**, on every change to the default branch: `updatecli compose apply --existing-only`. It updates and rebases the pull requests Updatecli already opened, and opens no new ones.
   4. **Label jobs**, only where the project uses labels (L1, L2), on the trigger that fits them: `updatecli compose apply --labels monitor:active` more often than the scheduled apply, `updatecli compose apply --labels release:<name>` when that release is published.
-- **Why:** whoever maintains the Updatecli setup may not have the confidence, knowledge or permission to change the CI configuration. With `updatecli compose`, adding a pipeline is a change to `updatecli-compose.yaml` or `updatecli/updatecli.d/`, never to CI. `manifest validate` takes seconds and catches a broken manifest before the slower `compose diff`, which renders and runs every pipeline. The first scheduled run can open many pull requests, since it finds every pending update at once. The refresh job keeps those pull requests ready to merge as the branch moves, without waiting for the next scheduled run.
+- **Why:** whoever maintains the Updatecli setup may not have the confidence, knowledge or permission to change the CI configuration. With `updatecli compose`, adding a pipeline is a change to `updatecli-compose.yaml` or `updatecli/updatecli.d/`, never to CI. `compose validate` takes seconds and catches a broken compose file or manifest before the slower `compose diff`, which renders and runs every pipeline. The first scheduled run can open many pull requests, since it finds every pending update at once. The refresh job keeps those pull requests ready to merge as the branch moves, without waiting for the next scheduled run.
 - **Watch for:**
-  - `manifest validate` does not read compose files, so point it at the local manifests and their values file, as above. Published policies are checked by `compose diff`, not by `validate`.
+  - `--only-policy-ids local` still checks every compose file, but leaves the manifests of published policies out. `compose diff` runs those anyway, and a defect in one, which only its maintainers can fix, would otherwise fail every pull request.
+  - `compose validate` needs Updatecli v0.126.0 or later where the job runs. An older test job that runs `updatecli manifest validate --strict -c updatecli/updatecli.d -v updatecli/values.d/scm.yaml` checks the local manifests only; suggest `compose validate` when the job's Updatecli is upgraded.
   - CI keeps changelogs on the jobs that open pull requests, and keeps Udash reports. `--disable-changelog` suits the test job, which only runs `diff` and reads no changelog; `--disable-udash-report` is for the agent's own runs only.
   - The scaffold policy (C1) provides the scheduled apply (`updatecli.yaml`), the refresh and `monitor:active` jobs (the matrix of `updatecli_update.yaml`), and a test job (`updatecli_test.yaml`) that runs `compose diff` without validating first. A scaffolded test job is exempt from the validate step until the scaffold adds it: a hand edit would be reverted on its next run.
-- **Check:** in a repository with a compose file, every CI job that runs Updatecli uses `updatecli compose`; a test job, a scheduled `compose apply` and a `compose apply --existing-only` job exist; a hand written test job runs `manifest validate --strict` before `compose diff` when `updatecli/updatecli.d/` holds a manifest.
+- **Check:** in a repository with a compose file, every CI job that runs Updatecli uses `updatecli compose`; a test job, a scheduled `compose apply` and a `compose apply --existing-only` job exist; a hand written test job runs `compose validate --strict` (or the older `manifest validate --strict`) before `compose diff`.
 - **Audit severity:** info.
 
 ## New autodiscovery configurations (A)

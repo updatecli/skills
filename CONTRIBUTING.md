@@ -81,7 +81,7 @@ Fix errors in them upstream.
 ## Writing guidelines
 
 - Verify every claim against Updatecli. Check flags with `updatecli <command> --help`, fields with the schemas (see `references/manifest-basics.md`), and behaviour in the [Updatecli source](https://github.com/updatecli/updatecli). The skill is only as accurate as its references, and an agent repeats a wrong claim with confidence.
-- Validate every YAML example by running it through `updatecli manifest validate` or `updatecli compose show`, with its placeholders (`<owner>`, `<digest>`) filled in.
+- Validate every YAML example by running it through `updatecli manifest validate`, or `updatecli compose validate` for a compose file, with its placeholders (`<owner>`, `<digest>`) filled in.
 - Give the reason next to each rule. An agent applies a reason to new cases; a bare rule it applies only literally.
 - Use published policies in examples, not hand written pipelines, as the skill itself does (P3).
 - Write plainly, in short sentences and the active voice. Agents and people both read the reference files.

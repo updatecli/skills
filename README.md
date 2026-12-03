@@ -10,7 +10,7 @@ This is an early release, and the commands and conventions will still change.
 |---------|--------------|
 | `init` | Detects the ecosystems in a repository and writes an `updatecli-compose.yaml` built from published autodiscovery policies |
 | `audit` | Validates and dry runs existing manifests, then reports errors, stale pins, missing coverage and other findings |
-| `scan` | Reads every file of the repository, lists every value that can go stale (versions, checksums, end-of-life dates, copyright years and more), rates each from 1 to 5 and saves the list to `updatecli/scan.yaml` for `add` to work through |
+| `scan` | Reads every file of the repository, lists every value that can go stale (versions, checksums, end-of-life dates, copyright years and more), rates each from `none` to `critical` and saves the list to `updatecli/scan.yaml` for `add` to work through |
 | `add` | Covers one more dependency, file or tool, with a published policy when one exists or a local pipeline otherwise, then validates and dry runs it |
 | `hold` | Stops updating a dependency, or caps, skips or delays its versions, with the reason written next to the setting, then validates and dry runs it |
 | `policy` | Writes a new policy in the published layout, validates it, and publishes it to your own OCI registry when you ask |

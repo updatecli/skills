@@ -72,13 +72,14 @@ policies:
           matrix:
             - target_name: "existing pipelines"
               apply_args: "--existing-only=true"
-            - target_name: "monitored pipelines"
-              apply_args: "--labels=monitor:active"
+            - target_name: "high criticality pipelines"
+              apply_args: "--labels=criticality:high"
       pipeline:
         labels:
           ecosystem: "updatecli"
           policy: scaffold
-          monitor: active
+          # The workflows run every Updatecli job of this repository
+          criticality: "high"
 
   # Installs and maintains a zizmor workflow that scans the GitHub workflows.
   - name: Zizmor workflow

@@ -1,6 +1,6 @@
 # scan
 
-Read every file of a repository, find every value that will go stale, and rate how much it matters. Use it to see what is left to automate after `init`, or to plan advanced update scenarios that no crawler finds. `audit` checks the Updatecli files themselves; `scan` checks the rest of the repository.
+Read every file of a repository, find every value that will go stale, and rate how critical it is to the project. Use it to see what is left to automate after `init`, or to plan advanced update scenarios that no crawler finds. `audit` checks the Updatecli files themselves; `scan` checks the rest of the repository.
 
 Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering an item is the job of `add`, which reads that file.
 
@@ -17,7 +17,7 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
 
    Pins that must change together form one item (N3): the same tool pinned in a workflow, a Dockerfile `ARG`, a Makefile and the README is one item with four pins, and a version with its checksum is one item too. A pin of the same tool in a component that moves on its own is a separate item. For each pin, note how a target would find the value and how its format differs from the source's, such as a `v` prefix; step 7 says where to record them.
 
-4. **Mark what is covered.** An item whose every pin a crawler, policy entry or local pipeline already updates is `covered`; give the pipeline or entry id. A pin left out on purpose, by an `ignore` rule or a comment saying so, is `excluded`. Collapse each crawler's files into one covered item, such as "go.mod: 42 modules, autodiscovery/golang", since the crawler already updates each dependency on its own. A pin that Dependabot or Renovate updates is `covered` too, with `covered_by` set to `"dependabot"` or `"renovate"` (see "Other dependency bots" in `references/autodiscovery.md`); when Updatecli also updates it, say so in the report, as `audit` does.
+4. **Mark what is covered.** An item whose every pin a crawler, policy entry or local pipeline already updates is `covered`; give the pipeline or entry id. A pin left out on purpose, by an `ignore` rule or a comment saying so, is `excluded`. Collapse each crawler's files into one covered item, such as "go.mod: 42 modules, autodiscovery/golang", since the crawler already updates each dependency on its own. Step 6 rates that item by its most critical dependency. A pin that Dependabot or Renovate updates is `covered` too, with `covered_by` set to `"dependabot"` or `"renovate"` (see "Other dependency bots" in `references/autodiscovery.md`); when Updatecli also updates it, say so in the report, as `audit` does.
 
 5. **Name the source.** For each item that is not covered, say where a newer value comes from:
    - a published policy, when `references/update-scenarios.md` or `references/policies-catalogue.md` lists one (P3);
@@ -27,19 +27,11 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
 
    When you cannot tell the source, such as an internal service, a private registry or a vendor that publishes no feed, set the kind to `unknown` and write the question you need answered. When no source can give the value, such as a link to check or a date someone decides, the item is `report-only`. Once you have them all, ask the questions in a single message and record the answers.
 
-6. **Rate each item from 1 to 5**, by what happens when the value goes stale:
+6. **Rate each item** `none`, `low`, `medium`, `high` or `critical`, as `references/criticality.md` describes: start from the level its kind of value matches, then read how the code uses it (where it runs, what it touches, how widely it is imported) and move it a level up or down on that evidence. Give the reason in one line. The rating is the `criticality` label of the item's pipeline (L3).
 
-   | Rating | Meaning | Examples |
-   |--------|---------|----------|
-   | 5 | Critical: security exposure or production breakage | End-of-life runtimes and base images, deployed versions of the user's own applications, checksums that guard a download, authentication or TLS endpoints |
-   | 4 | High: the build or CI breaks, or versions drift apart | Toolchains pinned in several files, CI tools and actions, deprecated API versions |
-   | 3 | Medium: developer tooling falls behind | Linters, formatters, dev-only images |
-   | 2 | Low: documentation readers copy from | Install commands, versions quoted in the README, example configurations |
-   | 1 | Minor: cosmetic | Copyright years, badges, links in a changelog |
+   Rate covered items too: a collapsed crawler item takes the level of its most critical dependency, and its reason names that dependency and the spread of the others. The report ranks only what is left to do, and lists the labels to add on what is covered.
 
-   Raise or lower a rating when the repository says so, such as a tool that only runs in a release job, and give the reason in one line. Covered items keep a rating, but the report ranks only what is left to do.
-
-7. **Save the list** to `updatecli/scan.yaml`, always that path, so that `add` and later scans find it. It sits outside `updatecli.d`, so Updatecli never loads it as a manifest (F1, F2). Create the `updatecli/` folder if it is missing. Replace the previous scan, but carry over from it, by `id`: the `excluded` status and `note` of items the user excluded, their answers to source questions, and each item's `first_seen` date.
+7. **Save the list** to `updatecli/scan.yaml`, always that path, so that `add` and later scans find it. It sits outside `updatecli.d`, so Updatecli never loads it as a manifest (F1, F2). Create the `updatecli/` folder if it is missing. Replace the previous scan, but carry over from it, by `id`: the `excluded` status and `note` of items the user excluded, their answers to source questions, and each item's `first_seen` date. Rate every item again; a numeric `rating` from an older scan converts as `references/criticality.md` says.
 
    Give each item an `id` in kebab-case, unique in the file and stable from one scan to the next: `add` uses it as the `pipelineid` of the cover. Quote every string, since nothing in the skill's requirements can parse YAML to check the file, and read the file back once after writing it.
 
@@ -77,7 +69,7 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
        covered_by: ""
        note: ""
        first_seen: "2026-12-02"
-       rating: 4
+       rating: "high"
        reason: "CI and the image build with different Go versions"
    ```
 
@@ -89,13 +81,14 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
    - `status` is `uncovered`, `covered`, `excluded` or `report-only`. `covered_by` holds the pipeline or entry id of a covered item.
    - `note` holds the user's reason for an `excluded` item, so the next scan neither asks again nor loses it, and is empty otherwise.
    - `first_seen` is the date of the first scan that found the item, so reviewers can see how long a gap has stayed open.
+   - `rating` is the item's criticality (L3), one of `none`, `low`, `medium`, `high` or `critical`, and `reason` the evidence for it in one line. `add` writes it as the pipeline's `criticality` label.
    - `question` holds what you asked when the source kind is `unknown`, and is empty otherwise. Write the answer into `source` once the user gives it.
 
    Tell the user the file is a working list: committing it is their choice, and a committed scan shows reviewers what is left to cover.
 
 ## Report
 
-Sort by rating, highest first, then by path:
+Sort by rating, `critical` first and `none` last, then by path:
 
 ```
 # Updatecli scan: <repository>
@@ -111,10 +104,16 @@ Sort by rating, highest first, then by path:
 <items no Updatecli source can update, with what to check by hand>
 
 ## Already covered
-<one line per crawler, policy entry or local pipeline>
+<one line per crawler, policy entry or local pipeline, with its rating and its current criticality label, if any>
+
+## Labels to add
+| Pipeline or entry | Suggested label | Reason |
+|-------------------|-----------------|--------|
 
 ## Questions
 <unknown sources still waiting for an answer>
 ```
 
-Then offer to cover the items rated 5 and 4 first, by id, such as "add go-toolchain". Follow `commands/add.md` for each item the user picks, or `commands/init.md` first when the repository has no compose file.
+"Labels to add" lists, as info, the covered items whose pipeline or policy entry has no `criticality` label, or one that differs from the rating (L3). Leave out items covered by Dependabot or Renovate, and entries of policies that do not accept `pipeline.labels`.
+
+Then offer to cover the items rated `critical` and `high` first, by id, such as "add go-toolchain", and to add the suggested labels. Follow `commands/add.md` for each item the user picks, or `commands/init.md` first when the repository has no compose file.

@@ -27,6 +27,7 @@ skills/updatecli/
 └── references/          # loaded on demand by the commands
     ├── conventions.md   # the conventions init applies and audit checks
     ├── conventions-checklist.md   # one line per convention: check and severity
+    ├── criticality.md   # the levels of the criticality label (L3) and how to rate them
     ├── update-scenarios.md
     ├── autodiscovery.md
     ├── policies.md

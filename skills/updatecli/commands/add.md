@@ -43,7 +43,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - Pick the source kind for where releases are published, such as `githubrelease`, `dockerimage`, `helmchart` or `golang`, and select versions with a `versionfilter` (`references/manifest-basics.md`). Add an `age` minimum if the user wants a cooldown.
    - Pick the target kind for the file's format, so it edits exactly one value: `dockerfile` with an `ARG` or `ENV` matcher, `yaml` with a `$.` key, `json`, `toml`, `toolversions` for `.tool-versions`, `file` with `matchpattern` and `replacepattern` for the rest, such as Makefiles, scripts, `.nvmrc` or the README. Make the pattern specific enough to match only the pin. Query the schema for the fields of the kind you picked (`references/manifest-basics.md`) rather than guessing.
    - When the source returns `v1.2.3` and the file holds `1.2.3`, add a `trimprefix` transformer on the source or target.
-   - SCM and action: write the provider as a literal and read `owner`, `repository` and `branch` from `updatecli/values.d/scm.yaml` (S1, S3), with no token in the file (S2). Use only `scmid` and `sourceid` values defined in the manifest.
+   - SCM and action: write the provider as a literal and read `owner`, `repository` and `branch` from `updatecli/values.d/scm.yaml` (S1, S3), with no token in the file (S2). When the repository requires a sign-off, build `commitmessage.footers` from `scm.user` and `scm.email`, and set those two in `scm.yaml` if they are missing (S4). Use only `scmid` and `sourceid` values defined in the manifest.
    - `version` when the pipeline uses a recent setting (M2), and the file valid YAML before templating (M1).
    - Labels as for a policy entry: `release` for the user's own releases (L2).
 

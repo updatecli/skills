@@ -25,7 +25,15 @@ The skill follows the open [Agent Skills](https://agentskills.io/specification) 
 
 ### Any agent
 
-Copy or link `skills/updatecli` into the folder where your agent looks for skills, keeping the folder name `updatecli`. Check your agent's documentation for that folder.
+With the [`skills`](https://github.com/vercel-labs/skills) CLI, which needs Node.js 22.20 or later. Run it from your project:
+
+```sh
+npx skills add updatecli/skills
+```
+
+It detects the agents installed on your machine and asks which ones to install the skill into. The skill goes into the current project by default; add `-g` to make it available in all your projects. To skip the questions, name the skill and the agent, for example `npx skills add updatecli/skills --skill updatecli -a claude-code`. Run `npx skills update` later to get new releases.
+
+Without Node.js, copy or link `skills/updatecli` into the folder where your agent looks for skills, keeping the folder name `updatecli`. Check your agent's documentation for that folder.
 
 ### Claude Code
 

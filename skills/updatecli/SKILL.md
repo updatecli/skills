@@ -4,7 +4,7 @@ description: Create, review and maintain Updatecli manifests that keep a project
 license: Apache-2.0
 compatibility: Needs a shell, the updatecli CLI (latest release, at least the one in metadata.updatecli-version) and jq. Network access for dry runs, policy digests and the newest schemas.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
   updatecli-version: "0.126.0"
 ---
 

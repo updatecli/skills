@@ -69,7 +69,7 @@ A minimal `updatecli-compose.yaml` at the repository root, built from published 
    - `updatecli manifest validate --disable-templating -c <file>` on each `.yaml` manifest you wrote (M1)
    - `updatecli compose validate --strict`, which checks the compose files you wrote and the manifests of every policy entry. An error in a file under Updatecli's policy store, rather than in the repository, comes from a published policy: find which with `--only-policy-ids`, report it to the user as that policy's defect, and do not work around it
    - `updatecli compose show` to see the pipelines the policies expand to
-   - `updatecli compose diff --disable-changelog --disable-udash-report` to see what would change
+   - `updatecli compose diff --disable-changelog --disable-udash-report --local-checkout` to see what would change, files not committed yet included
 
    `diff` needs network access and, for SCM backed runs, a token. Updatecli reads the token from the environment by itself, so run `diff` without looking for it first. If the run fails only on authentication, tell the user which variable to export (S2) and do not retry.
 

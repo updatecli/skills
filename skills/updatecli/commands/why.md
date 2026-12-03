@@ -13,8 +13,8 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 3. **Dry run only that pipeline.** Narrow the run, and skip changelogs:
 
    ```sh
-   updatecli compose diff --disable-changelog --disable-udash-report --only-policy-ids <policy id>
-   updatecli pipeline diff --disable-changelog --disable-udash-report -c <manifest> --pipeline-ids <pipelineid>
+   updatecli compose diff --disable-changelog --disable-udash-report --local-checkout --only-policy-ids <policy id>
+   updatecli pipeline diff --disable-changelog --disable-udash-report --local-checkout -c <manifest> --pipeline-ids <pipelineid>
    ```
 
    A policy entry without an `id` cannot be selected, and `--labels` does not narrow a compose run to one entry. Run that policy on its own instead, with the entry's values files and without the SCM values, so it reads the working tree and never clones:
@@ -51,7 +51,9 @@ The argument is the dependency, as the user names it: a Go module, an npm packag
 | The pipeline would change the file, and a pull request for it is open | Not stuck: the update is waiting for review | Review and merge the pull request |
 | The pipeline fails | An error, not a hold | See the failures table below |
 
-A skip is not a failure: report a cooldown or a waiting track as expected behaviour.
+A skip is not a failure: report a cooldown or a waiting track as expected behaviour. So is `shell target "…" skipped: its command would run in the local checkout`: `--local-checkout` does not run shell commands, and the source and condition lines above it show whether an update is pending.
+
+To check a fix before the user commits it, make the change and run the same dry run again: `--local-checkout` reads it from the working tree.
 
 ## Failures
 
@@ -97,4 +99,4 @@ updatecli pipeline diff --disable-changelog --disable-udash-report -c <manifest>
 updatecli pipeline apply --disable-changelog --disable-udash-report -c <manifest> --pipeline-ids <pipelineid> -v updatecli/values.d/scm.yaml -v <absolute path>/fork.yaml
 ```
 
-Check that the `diff` output clones the fork before running `apply`. `updatecli compose` takes no values file on the command line, so for a policy entry, run the policy on its own as in step 3, with the same flags: pass the entry's values files, its `valuesinline` written to a file in the same temporary directory, then `updatecli/values.d/scm.yaml` and the fork file last. Never edit `updatecli/values.d/scm.yaml` to point at the fork. The run uses the token for the fork (S2). Delete the temporary directory afterwards.
+Leave `--local-checkout` out of these runs: when the fork is one of the clone's git remotes, often `origin`, the flag would read the working tree instead of cloning the fork. Check that the `diff` output clones the fork before running `apply`. `updatecli compose` takes no values file on the command line, so for a policy entry, run the policy on its own as in step 3, with the same flags: pass the entry's values files, its `valuesinline` written to a file in the same temporary directory, then `updatecli/values.d/scm.yaml` and the fork file last. Never edit `updatecli/values.d/scm.yaml` to point at the fork. The run uses the token for the fork (S2). Delete the temporary directory afterwards.

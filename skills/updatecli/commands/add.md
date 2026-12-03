@@ -113,4 +113,4 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
 ## Report
 
-End with: the cover you picked and why, the files written or edited, the policy and version pinned, what the dry run would change, and anything you could not verify. Offer to add the same tool's other pins, or the related security entry, if you left them out.
+End with: the cover you picked and why, the files written or edited, the policy and version pinned, what the dry run would change, and anything you could not verify. Offer to add the same tool's other pins, or the related security entry, if you left them out. If no workflow in the repository runs Updatecli, and the user has not said it runs from somewhere else, ask whether it does before offering any workflow; if nothing runs it, follow step 7 of `commands/init.md`. Until something runs the compose file, the new cover opens no pull request.

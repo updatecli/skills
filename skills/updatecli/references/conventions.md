@@ -457,7 +457,7 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 - **Check:** a pipeline under the `local` entry, or any pipeline whose `scms` point at the repository itself, uses neither `.scm.kind` nor `.scm.enabled`. A policy that reads `.scm.kind` is exempt when it supports several providers, and so are pipelines whose SCM targets other repositories.
 - **Audit severity:** info.
 
-### S4. Hand written pipelines sign off their commits when the repository requires it
+### S4. Commits are signed off when the repository requires it
 
 - **Rule:** when the repository requires a `Signed-off-by` trailer on every commit, such as a Developer Certificate of Origin (DCO) check, set `user` and `email` under `scm` in `updatecli/values.d/scm.yaml` (S1) to the identity that signs off, and build the trailer from them in every hand written pipeline that commits to the repository:
 
@@ -475,12 +475,24 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
           footers: 'Signed-off-by: {{ .scm.user }} <{{ .scm.email }}>'
   ```
 
-  `commitmessage.footers` is the same field on every SCM kind, so only `kind` changes with the provider (S3). This convention covers hand written pipelines only: most published policies, the autodiscovery ones included, do not add a trailer yet, and that has to be solved in the policies first.
+  `commitmessage.footers` is the same field on every SCM kind, so only `kind` changes with the provider (S3).
+
+  A policy cannot build the trailer itself, but it can read a ready-made one from `.scm.commitmessage.footers`. When a policy the repository uses supports it, set it in `scm.yaml` with the same name and email as `user` and `email`:
+
+  ```yaml
+  scm:
+    user: example-bot
+    email: example-bot@users.noreply.example.com
+    commitmessage:
+      footers: "Signed-off-by: example-bot <example-bot@users.noreply.example.com>"
+  ```
+
+  A policy supports it when its `updatecli.d/_scm*.yaml` partials read `.scm.commitmessage.footers`. Most published policies, the autodiscovery ones included, do not yet: leave their entries as they are, and tell the user that their pull requests carry no sign-off until the policy supports one. Policies the user writes should support it (`commands/policy.md`).
 
   Ask the user before assuming a sign-off is required. Signs that it is: a `.github/dco.yml`, a CI job or app that checks sign-offs, contribution guidelines that ask for `git commit -s`, or recent commits on the default branch that all carry a `Signed-off-by` trailer.
 - **Why:** a sign-off check rejects any commit whose trailer is missing or names someone other than the author, so every pull request Updatecli opens would be blocked. Without `commitusingapi`, Updatecli commits with git itself, using `user` and `email` as the author, so a trailer built from the same two values always matches the author. Keeping them in `scm.yaml` lets a fork or another bot change the identity in one place.
 - **Watch for:** with `commitusingapi: true` on GitHub, GitHub sets the commit author to the identity behind the token and ignores `user` and `email`. Set them to that identity, such as the GitHub App's bot account, or the trailer will not match the author.
-- **Check:** when the repository requires a sign-off, `scm.yaml` sets `scm.user` and `scm.email`, and every hand written pipeline whose `scms` commit to the repository sets `commitmessage.footers` from them.
+- **Check:** when the repository requires a sign-off, `scm.yaml` sets `scm.user` and `scm.email`; every hand written pipeline whose `scms` commit to the repository sets `commitmessage.footers` from them; when a policy entry that commits to the repository reads `.scm.commitmessage.footers`, `scm.yaml` sets it, nested under `scm`, with the same name and email. A policy that does not read it is not a finding.
 - **Audit severity:** info.
 
 ## Labels (L)

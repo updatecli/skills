@@ -359,7 +359,8 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   |------|--------------------------------------------------|-------|
   | `github`, `githubsearch` (also `githubrelease` and other GitHub resources) | `UPDATECLI_GITHUB_TOKEN` (with optional `UPDATECLI_GITHUB_USERNAME`); or a GitHub App: `UPDATECLI_GITHUB_APP_CLIENT_ID`, `UPDATECLI_GITHUB_APP_PRIVATE_KEY` or `UPDATECLI_GITHUB_APP_PRIVATE_KEY_PATH`, `UPDATECLI_GITHUB_APP_INSTALLATION_ID`, optional `UPDATECLI_GITHUB_APP_EXPIRATION_TIME`; then `GITHUB_TOKEN` | `UPDATECLI_GITHUB_TOKEN`, then the App, then a `token` in the manifest, then `GITHUB_TOKEN` |
   | `gitea` | `UPDATECLI_GITEA_TOKEN`, `UPDATECLI_GITEA_USERNAME` | used when the manifest sets no `token` |
-  | `azuredevops`, `azuredevopssearch` | `UPDATECLI_AZURE_DEVOPS_TOKEN`, `UPDATECLI_AZURE_DEVOPS_USERNAME` | override the manifest |
+  | `azuredevops` | `UPDATECLI_AZURE_DEVOPS_TOKEN`, `UPDATECLI_AZURE_DEVOPS_USERNAME` | used when the manifest sets no `token` or `username` |
+  | `azuredevopssearch` | `UPDATECLI_AZURE_DEVOPS_TOKEN`, `UPDATECLI_AZURE_DEVOPS_USERNAME` | override the manifest |
   | `gitlab`, `gitlabsearch`, `bitbucket`, `stash`, `git` | none | set `scm.env_token`, using the names the Updatecli docs use: `GITLAB_TOKEN` for GitLab, `BITBUCKET_TOKEN` (or `BITBUCKET_PASSWORD` for an app password) for Bitbucket and Stash, `GIT_PASSWORD` for plain git |
 
   One more source exists but is rarely needed: the SCM Updatecli guesses from the local checkout (id `local`) also reads `UPDATECLI_SCM_LOCAL_<FIELD>` overrides, such as `UPDATECLI_SCM_LOCAL_BRANCH`.

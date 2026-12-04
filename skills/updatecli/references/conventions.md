@@ -121,6 +121,45 @@ When their needs conflict, the reviewer wins, at the cost of a few small manifes
 
 The SchemaStore patterns in this section were checked on 2026-11-30 against https://www.schemastore.org/api/json/catalog.json. If they change, update the **Why** lines and the checks.
 
+### F9. `updatecli/README.md` explains how to run Updatecli on the repository
+
+- **Rule:** a repository with an `updatecli-compose.yaml` has a short `updatecli/README.md` for anyone new to Updatecli, or who only needs to run it to debug a pipeline. Offer it whenever you set up or audit a repository, and write it only if the user agrees. Keep it generic: it says how to interact with the setup, not what each entry does, which the compose file's comments already say. It holds five short sections:
+
+  ````markdown
+  # Updatecli
+
+  Updatecli keeps this repository's dependencies up to date. `updatecli-compose.yaml` at the root lists what it runs, published policies and the pipelines in `updatecli/updatecli.d/`, and `updatecli/values.d/scm.yaml` says where changes land. CI runs it and opens pull requests. To learn more, see the [introduction](https://www.updatecli.io/docs/prologue/introduction/).
+
+  ## Install
+
+  Follow the [installation guide](https://www.updatecli.io/docs/prologue/installation/), then check it with `updatecli version`.
+
+  ## Requirements
+
+  Export `<token variable>` with a token that can read the repository; `apply` also needs write access. Never write the token in a file.
+
+  ## Run it
+
+  ```sh
+  updatecli compose validate --strict   # check the files
+  updatecli compose show                # print the manifests as Updatecli renders them
+  updatecli compose diff                # dry run: changes nothing
+  updatecli compose diff --only-policy-ids local   # only the pipelines in updatecli/updatecli.d/
+  updatecli compose diff --pipeline-ids <id>       # one pipeline
+  updatecli compose diff --local-checkout --debug  # use the working tree, with detailed logs
+  updatecli compose apply               # push branches and open pull requests
+  ```
+
+  ## Target your fork
+
+  Before running `apply`, point the setup at your fork: in `updatecli/values.d/scm.yaml`, set `owner`, `repository` and `branch` to your fork, and do not commit the change.
+  ````
+
+  Fill `<token variable>` from the table of S2 for the provider in `scm.yaml`, and list only the filters the setup uses: `--labels monitor:active` when pipelines carry L1 labels. Update the file when the provider, the token or the filters change.
+- **Why:** a newcomer, or someone debugging one pipeline, gets one place to start instead of reading the compose file and the Updatecli documentation. The fork section makes S1 usable: `apply` on the upstream repository would open real pull requests, and editing `scm.yaml` is the only way to retarget, since `updatecli compose` takes no values on the command line.
+- **Check:** a repository with an `updatecli-compose.yaml` has `updatecli/README.md` with install, token and run instructions and a fork section; the token variable it names matches S2 for the provider in `scm.yaml`; the keys it tells the reader to change exist in `scm.yaml`.
+- **Audit severity:** info.
+
 ## Writing manifests (M)
 
 ### M1. `.yaml` manifests stay valid YAML before templating

@@ -36,7 +36,7 @@ skills/updatecli/
     └── schemas/                # synced, do not edit
 tests/                   # one small repository per case, by command: why/, upgrade/
 updatecli-compose.yaml   # Updatecli running on this repository
-updatecli/               # its local pipelines and values
+updatecli/               # its local pipelines, values and README
 ```
 
 `SKILL.md` stays short because it is loaded every time the skill triggers. Put details in a reference file and point to it from where it is needed.
@@ -116,7 +116,7 @@ sh scripts/test-fixtures.sh
 
 A new cause in `why.md` comes with a fixture in `tests/why/`, and a new deprecated form in `upgrade.md` with one in `tests/upgrade/`. A fixture's outcome must not change when something new is released upstream; the README in each folder explains how.
 
-If you change `updatecli-compose.yaml` or `updatecli/`, dry run them:
+If you change `updatecli-compose.yaml` or `updatecli/`, dry run them. `updatecli/README.md` lists the other commands, and how to point them at your fork:
 
 ```sh
 updatecli compose diff --disable-changelog

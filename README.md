@@ -1,9 +1,14 @@
 # Updatecli skills
 
+<img src="https://www.updatecli.io/images/updatecli.png" alt="Updatecli" align="right" width="200" height="200"/>
+
+[![](https://img.shields.io/matrix/updatecli:matrix.org)](https://matrix.to/#/#Updatecli_community:gitter.im)
+[![GitHub](https://img.shields.io/github/license/updatecli/updatecli)](https://github.com/updatecli/updatecli/blob/main/LICENSE)
+
 Agent skills to create, review and maintain [Updatecli](https://www.updatecli.io) manifests.
 
-This is an early release, and the commands and conventions will still change.
-
+> [!IMPORTANT]
+> This is a young skill, feel free to share [feedback](https://github.com/orgs/updatecli/discussions).
 ## Commands
 
 | Command | What it does |

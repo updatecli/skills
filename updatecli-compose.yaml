@@ -13,7 +13,7 @@ policies:
   # Syncs references/policies-catalogue.md from the policies repository's POLICIES.md.
   - name: Sync the policy catalogue
     id: policies-catalogue
-    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    policy: ghcr.io/updatecli/policies/file:0.5.0@sha256:a784aebd4cd6569198cf3c992ba429ce82de7575db1172ac2f7486e0baf46ddf
     valuesinline:
       title: "chore: sync the Updatecli policy catalogue"
       pipelineid: policies-catalogue

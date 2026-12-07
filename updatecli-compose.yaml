@@ -83,7 +83,7 @@ policies:
   # Installs and maintains a zizmor workflow that scans the GitHub workflows.
   - name: Zizmor workflow
     id: zizmor
-    policy: ghcr.io/updatecli/policies/zizmor/githubaction/scaffold:0.9.0@sha256:8e9864db4f9eed64be25ec24ead1570b7a28074ecbe4e5e6dccba8d2dbd3752a
+    policy: ghcr.io/updatecli/policies/zizmor/githubaction/scaffold:0.11.0@sha256:ad1f829a2363f07c03dd25dad2564c1f11ba107743379fa27043c9ee54422326
     valuesinline:
       pipelineid: zizmor
       config:

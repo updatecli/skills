@@ -27,7 +27,7 @@ policies:
   # Syncs references/schemas/ from the website, regenerated for every Updatecli release.
   - name: Sync the Updatecli JSON schemas
     id: schemas
-    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    policy: ghcr.io/updatecli/policies/file:0.5.0@sha256:a784aebd4cd6569198cf3c992ba429ce82de7575db1172ac2f7486e0baf46ddf
     valuesinline:
       title: "chore: sync the Updatecli JSON schemas"
       pipelineid: schemas

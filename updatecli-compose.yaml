@@ -13,7 +13,7 @@ policies:
   # Syncs references/policies-catalogue.md from the policies repository's POLICIES.md.
   - name: Sync the policy catalogue
     id: policies-catalogue
-    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    policy: ghcr.io/updatecli/policies/file:0.5.0@sha256:a784aebd4cd6569198cf3c992ba429ce82de7575db1172ac2f7486e0baf46ddf
     valuesinline:
       title: "chore: sync the Updatecli policy catalogue"
       pipelineid: policies-catalogue
@@ -33,7 +33,7 @@ policies:
   # Syncs references/schemas/ from the website, regenerated for every Updatecli release.
   - name: Sync the Updatecli JSON schemas
     id: schemas
-    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    policy: ghcr.io/updatecli/policies/file:0.5.0@sha256:a784aebd4cd6569198cf3c992ba429ce82de7575db1172ac2f7486e0baf46ddf
     valuesinline:
       title: "chore: sync the Updatecli JSON schemas"
       pipelineid: schemas
@@ -57,7 +57,7 @@ policies:
   # Syncs references/deprecations.adoc from the website's deprecations page.
   - name: Sync the Updatecli deprecations
     id: deprecations
-    policy: ghcr.io/updatecli/policies/file:0.4.0@sha256:3485163648cbe62f3be9a21fa2d4c145f286c5a11d2c4fb1ce5260a83d4e49ab
+    policy: ghcr.io/updatecli/policies/file:0.5.0@sha256:a784aebd4cd6569198cf3c992ba429ce82de7575db1172ac2f7486e0baf46ddf
     valuesinline:
       title: "chore: sync the Updatecli deprecations"
       pipelineid: deprecations
@@ -79,7 +79,7 @@ policies:
   # it edits the same files, and the two would revert each other.
   - name: Updatecli workflows
     id: updatecli-scaffold
-    policy: ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:0.3.0@sha256:fd4a504b762f5b6493947985759f8be93f9bfc22175cddbdd4a41e77fc03b414
+    policy: ghcr.io/updatecli/policies/updatecli/githubaction/scaffold:0.5.0@sha256:58a123a0b88fb48bafe6ba19631bf87b998ab7212f2c11a0c0c914ad6560f98b
     valuesinline:
       pipelineid: updatecli-scaffold
       gha:
@@ -101,7 +101,7 @@ policies:
   # Installs and maintains a zizmor workflow that scans the GitHub workflows.
   - name: Zizmor workflow
     id: zizmor
-    policy: ghcr.io/updatecli/policies/zizmor/githubaction/scaffold:0.9.0@sha256:8e9864db4f9eed64be25ec24ead1570b7a28074ecbe4e5e6dccba8d2dbd3752a
+    policy: ghcr.io/updatecli/policies/zizmor/githubaction/scaffold:0.11.0@sha256:ad1f829a2363f07c03dd25dad2564c1f11ba107743379fa27043c9ee54422326
     valuesinline:
       pipelineid: zizmor
       config:
@@ -112,13 +112,13 @@ policies:
   # Installs and maintains a typos workflow that checks spelling.
   - name: Typos workflow
     id: typos
-    policy: ghcr.io/updatecli/policies/typos/githubaction:0.2.0@sha256:95dc62b5a9205df58c39f4070af488d74e757fcf9df4c99a9bd22ce8b95e1b11
+    policy: ghcr.io/updatecli/policies/typos/githubaction:0.4.0@sha256:dbac3c324193f85b5d6a2de28e3fbf831e7a7296fed0f27e45eadc51488774f7
     valuesinline:
       pipelineid: typos
 
   # Keeps the policy versions in this file up to date.
   - name: Updatecli policies
     id: updatecli
-    policy: ghcr.io/updatecli/policies/autodiscovery/updatecli:0.12.0@sha256:6b53297d62350862ce1205fc183539c985464b97678404f7da9c133a442b0576
+    policy: ghcr.io/updatecli/policies/autodiscovery/updatecli:0.13.0@sha256:f05005701e84083abee112bad6db6f14ee64dfc33f3e438710744b137c8710bf
     valuesinline:
       pipelineid: updatecli

@@ -17,6 +17,12 @@ policies:
     valuesinline:
       title: "chore: sync the Updatecli policy catalogue"
       pipelineid: policies-catalogue
+      # Merged without review: a verbatim copy of upstream, never edited here.
+      # The 2h delay lets CI finish first.
+      pr:
+        merge:
+          strategy: client
+          after: 2h
       src:
         url: https://github.com/updatecli/policies.git
         branch: main
@@ -31,6 +37,12 @@ policies:
     valuesinline:
       title: "chore: sync the Updatecli JSON schemas"
       pipelineid: schemas
+      # Merged without review: a verbatim copy of upstream, never edited here.
+      # The 2h delay lets CI finish first.
+      pr:
+        merge:
+          strategy: client
+          after: 2h
       src:
         url: https://github.com/updatecli/website.git
         branch: master
@@ -49,6 +61,12 @@ policies:
     valuesinline:
       title: "chore: sync the Updatecli deprecations"
       pipelineid: deprecations
+      # Merged without review: a verbatim copy of upstream, never edited here.
+      # The 2h delay lets CI finish first.
+      pr:
+        merge:
+          strategy: client
+          after: 2h
       src:
         url: https://github.com/updatecli/website.git
         branch: master

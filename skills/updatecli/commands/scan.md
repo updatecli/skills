@@ -117,4 +117,4 @@ Sort by rating, highest first, then by path:
 <unknown sources still waiting for an answer>
 ```
 
-Then offer to cover the items rated 5 and 4 first, by id, such as "add go-toolchain". Follow `commands/add.md` for each item the user picks, or `commands/init.md` first when the repository has no compose file.
+Then offer to cover the `uncovered` items at the highest rating that has some, starting at 5, by id, such as "add go-toolchain". Once that rating has none left, offer the next one down, until every rating is done. Follow `commands/add.md` for each item the user picks, or `commands/init.md` first when the repository has no compose file.

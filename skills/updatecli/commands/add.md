@@ -2,7 +2,7 @@
 
 Cover one more dependency, file or tool with the existing Updatecli setup, such as `add golangci-lint`, `add .nvmrc` or `add the Helm values for myApp`. It is the next step after an `audit` coverage gap, a `scan` item, or a `why` answer of "not covered".
 
-The argument says what to cover, as the user names it: a tool, a file, an ecosystem, the deployed version of one of their applications, or the `id` of an item in `updatecli/scan.yaml`, the list `commands/scan.md` writes. If none is given and that list exists, show its `uncovered` items, rated 5 and 4 first, and ask which to cover; without the list, ask what to add. `add ci` sets up the workflows that run Updatecli; see step 3.
+The argument says what to cover, as the user names it: a tool, a file, an ecosystem, the deployed version of one of their applications, or the `id` of an item in `updatecli/scan.yaml`, the list `commands/scan.md` writes. If none is given and that list exists, show its `uncovered` items at the highest rating that still has some, starting at 5, and ask which to cover; once a rating has no `uncovered` item left, move down to the next one, until the list has none; without the list, ask what to add. `add ci` sets up the workflows that run Updatecli; see step 3.
 
 Add writes the cover, validates it and dry runs it. It never runs `apply`, and it changes only Updatecli files, `updatecli/scan.yaml` included: the dependency itself moves when the pipeline runs.
 
@@ -114,4 +114,4 @@ Read the sections of `references/conventions.md` for the conventions each step c
 
 ## Report
 
-End with: the cover you picked and why, the files written or edited, the policy and version pinned, what the dry run would change, and anything you could not verify. Offer to add the same tool's other pins, or the related security entry, if you left them out. Unless the command was `add ci`: when no CI job or workflow in the repository runs Updatecli, and the user has not already said it runs from somewhere else, ask whether it does. If nothing runs it, tell the user that the new cover opens no pull request until something runs the compose file, and offer `add ci` to set that up.
+End with: the cover you picked and why, the files written or edited, the policy and version pinned, what the dry run would change, and anything you could not verify. Offer to add the same tool's other pins, or the related security entry, if you left them out. When `updatecli/scan.yaml` exists, offer the `uncovered` items at the highest rating that still has some, by id, so the user can keep going level by level, down to 1. Unless the command was `add ci`: when no CI job or workflow in the repository runs Updatecli, and the user has not already said it runs from somewhere else, ask whether it does. If nothing runs it, tell the user that the new cover opens no pull request until something runs the compose file, and offer `add ci` to set that up.

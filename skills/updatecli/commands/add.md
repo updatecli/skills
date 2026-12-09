@@ -20,7 +20,7 @@ Read the sections of `references/conventions.md` for the conventions each step c
    - Every pin is covered: say by what, add nothing, and suggest `why` if the dependency is not moving.
    - A crawler of the right ecosystem exists but its `rootdir`, `only` or `ignore` leaves the file out: widen that scope rather than adding a second entry, unless the exclusion is on purpose. Ask when you cannot tell. To leave out or limit a dependency on purpose, follow `commands/hold.md` instead.
    - The request is to update a family of dependencies together, or a version range on its own schedule, under a crawler that already covers them: add a group or a track to that entry rather than a copy of it (P4). Adding the first track replaces the entry's single run: write a track for every range the entry should keep updating, move a crawler level `versionfilter` and `age` into the tracks, and follow the rest of P4's **Watch for**.
-   - For `add ci`: check C1 in `references/conventions.md` and follow step 7 of `commands/init.md`.
+   - For `add ci`: check C1 in `references/conventions.md` and follow step 7 of `commands/init.md`, which also updates the "Where it runs" section of `updatecli/README.md` (F9).
 
 4. **Pick the cover.** Prefer a published policy (P3); say which you picked and why in one line.
    - Files a crawler reads (`references/autodiscovery.md`) are covered by its `autodiscovery/<name>` policy. Other pins are in `references/update-scenarios.md`, which names the policy or the local pipeline for each. Check `references/policies-catalogue.md` for a newer policy that fits.

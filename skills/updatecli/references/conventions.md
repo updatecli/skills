@@ -123,12 +123,12 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
 
 ### F9. `updatecli/README.md` explains how to run Updatecli on the repository
 
-- **Rule:** a repository with an `updatecli-compose.yaml` has a short `updatecli/README.md` for anyone new to Updatecli, or who only needs to run it to debug a pipeline. Offer it whenever you set up or audit a repository, and write it only if the user agrees. Keep it generic: it says how to interact with the setup, not what each entry does, which the compose file's comments already say. It holds five short sections:
+- **Rule:** a repository with an `updatecli-compose.yaml` has a short `updatecli/README.md` for anyone new to Updatecli, or who only needs to run it to debug a pipeline. Offer it whenever you set up or audit a repository, and write it only if the user agrees. Keep it generic: it says how to interact with the setup, not what each entry does, which the compose file's comments already say. It holds six short sections:
 
   ````markdown
   # Updatecli
 
-  Updatecli keeps this repository's dependencies up to date. `updatecli-compose.yaml` at the root lists what it runs, published policies and the pipelines in `updatecli/updatecli.d/`, and `updatecli/values.d/scm.yaml` says where changes land. CI runs it and opens pull requests. To learn more, see the [introduction](https://www.updatecli.io/docs/prologue/introduction/).
+  Updatecli keeps this repository's dependencies up to date. `updatecli-compose.yaml` at the root lists what it runs, published policies and the pipelines in `updatecli/updatecli.d/`, and `updatecli/values.d/scm.yaml` says where changes land. Each update arrives as a pull request. To learn more, see the [introduction](https://www.updatecli.io/docs/prologue/introduction/).
 
   ## Install
 
@@ -137,6 +137,10 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   ## Requirements
 
   Export `<token variable>` with a token that can read the repository; `apply` also needs write access. Never write the token in a file.
+
+  ## Where it runs
+
+  `<workflow files or CI jobs>` run Updatecli <when>, with the token stored in `<secret or variable>`. Change the schedule or the token there; adding a pipeline needs no change to CI.
 
   ## Run it
 
@@ -155,9 +159,9 @@ The SchemaStore patterns in this section were checked on 2026-11-30 against http
   Before running `apply`, point the setup at your fork: in `updatecli/values.d/scm.yaml`, set `owner`, `repository` and `branch` to your fork, and do not commit the change.
   ````
 
-  Fill `<token variable>` from the table of S2 for the provider in `scm.yaml`, and list only the filters the setup uses: `--labels monitor:active` when pipelines carry L1 labels. Update the file when the provider, the token or the filters change.
-- **Why:** a newcomer, or someone debugging one pipeline, gets one place to start instead of reading the compose file and the Updatecli documentation. The fork section makes S1 usable: `apply` on the upstream repository would open real pull requests, and editing `scm.yaml` is the only way to retarget, since `updatecli compose` takes no values on the command line.
-- **Check:** a repository with an `updatecli-compose.yaml` has `updatecli/README.md` with install, token and run instructions and a fork section; the token variable it names matches S2 for the provider in `scm.yaml`; the keys it tells the reader to change exist in `scm.yaml`.
+  Fill `<token variable>` from the table of S2 for the provider in `scm.yaml`, and list only the filters the setup uses: `--labels monitor:active` when pipelines carry L1 labels. In "Where it runs", name the files or jobs that run Updatecli (C1, C2), when they run, and the secret or variable their token comes from, read from the files themselves; point to them, do not describe each job. When Updatecli runs from somewhere else, such as a central bot repository, name that place instead; when nothing runs it yet, say that pull requests open only when someone runs `apply` by hand. Update the file when the provider, the token, the filters or the CI that runs Updatecli change.
+- **Why:** a newcomer, or someone debugging one pipeline, gets one place to start instead of reading the compose file and the Updatecli documentation. Knowing where CI runs Updatecli tells them where to look when no pull request arrives, and where the token they must renew is stored. The fork section makes S1 usable: `apply` on the upstream repository would open real pull requests, and editing `scm.yaml` is the only way to retarget, since `updatecli compose` takes no values on the command line.
+- **Check:** a repository with an `updatecli-compose.yaml` has `updatecli/README.md` with install, token, where it runs, run instructions and a fork section; the token variable it names matches S2 for the provider in `scm.yaml`; the keys it tells the reader to change exist in `scm.yaml`; the CI files it names exist and run Updatecli, and no file in the repository that runs Updatecli is missing from it.
 - **Audit severity:** info.
 
 ## Writing manifests (M)

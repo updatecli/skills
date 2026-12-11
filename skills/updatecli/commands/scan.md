@@ -21,11 +21,13 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
 
 5. **Check the history.** For each item that is neither `covered` nor `excluded`, look at who changed its pins over the last 12 months. Skip this step when `git rev-parse --is-shallow-repository` prints `true`, as it does in most CI checkouts: a shallow clone holds too little history to judge. Then say in the report that history was not checked, and leave `history` out of every item.
 
-   For each pin, list its last changes. `-L` follows the line back through earlier edits of the file:
+   For each pin, list its last changes with their diffs. `-L` follows the line back through earlier edits of the file:
 
    ```sh
-   git log --since="12 months ago" -n 10 --no-patch --format='%h%x09%as%x09%an' -L<line>,<line>:<path>
+   git log --since="12 months ago" -n 10 --format='%h%x09%as%x09%an' -L<line>,<line>:<path>
    ```
+
+   `-L` lists every commit that touched the line, so keep only the ones that changed the value. In each diff, find the pin's value in the removed and the added line, as the pin's `target` locates it. A commit is a change only when both lines hold a value and the two differ. A commit that only rewords the line around the value, or adds the value, is not a change. When a pin moved to another line in the same commit, `-L` sees an added value and the update goes uncounted. That errs on the safe side: it never raises a rating.
 
    Then sort each change by its author. Only the user knows for sure which accounts their update tools commit as: Updatecli, for one, commits as whatever account owns its token (a GitHub App, `github-actions[bot]` or a person), and leaves out its credit line when the manifest sets `hidecredit`. So ask, once:
    - If `updatecli/scan.yaml` already has `updater_accounts`, use it, and ask only about authors it does not list that look like a tool.
@@ -122,7 +124,7 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
    - `cover` is the published policy that covers every pin, such as `golangci-lint/githubaction`, or `local` for a local pipeline, including when a policy reaches only some of the pins (N3).
    - `status` is `uncovered`, `covered`, `excluded` or `report-only`. `covered_by` holds the pipeline or entry id of a covered item, or `"dependabot"`, `"renovate"` or `"updatecli"` when a bot updates it (step 4), or the tool behind an item updated from outside the repository (step 5).
    - `note` holds the user's reason for an `excluded` item, or where the updater of an item covered from outside the repository runs, so the next scan neither asks again nor loses it, and is empty otherwise.
-   - `history` is what step 5 found: the start of the window, how many commits changed the pins, how many of them were by hand and by a tool, the tools seen, named as in `updater_accounts`, and the date of the last change. Leave it out of `covered` and `excluded` items, and of every item when step 5 was skipped. Each scan writes it anew.
+   - `history` is what step 5 found: the start of the window, how many commits changed the value of a pin, how many of them were by hand and by a tool, the tools seen, named as in `updater_accounts`, and the date of the last change. Leave it out of `covered` and `excluded` items, and of every item when step 5 was skipped. Each scan writes it anew.
    - `first_seen` is the date of the first scan that found the item, so reviewers can see how long a gap has stayed open.
    - `question` holds what you asked when the source kind is `unknown`, and is empty otherwise. Write the answer into `source` once the user gives it.
 

@@ -17,20 +17,22 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
 
    Pins that must change together form one item (N3): the same tool pinned in a workflow, a Dockerfile `ARG`, a Makefile and the README is one item with four pins, and a version with its checksum is one item too. A pin of the same tool in a component that moves on its own is a separate item. For each pin, note how a target would find the value and how its format differs from the source's, such as a `v` prefix; step 8 says where to record them.
 
-4. **Mark what is covered.** An item whose every pin a crawler, policy entry or local pipeline already updates is `covered`; give the pipeline or entry id. A pin left out on purpose, by an `ignore` rule or a comment saying so, is `excluded`. Collapse each crawler's files into one covered item, such as "go.mod: 42 modules, autodiscovery/golang", since the crawler already updates each dependency on its own. A pin that Dependabot or Renovate updates is `covered` too, with `covered_by` set to `"dependabot"` or `"renovate"` (see "Other dependency bots" in `references/autodiscovery.md`); when Updatecli also updates it, say so in the report, as `audit` does.
+4. **Mark what is covered.** An item whose every pin a crawler, policy entry or local pipeline already updates is `covered`; give the pipeline or entry id. A pin left out on purpose, by an `ignore` rule or a comment saying so, is `excluded`. Collapse each crawler's files into one covered item, such as "go.mod: 42 modules, autodiscovery/golang", since the crawler already updates each dependency on its own. A pin that Dependabot or Renovate updates is `covered` too, with `covered_by` set to `"dependabot"` or `"renovate"` (see "Other dependency bots" in `references/autodiscovery.md`); when Updatecli also updates it, say so in the report, as `audit` does. Then apply the user's decisions from the previous scan, by `id`: an item it marks `excluded`, or `covered` from outside the repository (step 5), keeps that `status`, `covered_by` and `note`, so the next steps neither ask about it again nor lose who updates it.
 
 5. **Check the history.** For each item that is neither `covered` nor `excluded`, look at who changed its pins over the last 12 months. Skip this step when `git rev-parse --is-shallow-repository` prints `true`, as it does in most CI checkouts: a shallow clone holds too little history to judge. Then say in the report that history was not checked, and leave `history` out of every item.
 
-   For each pin, list its last changes with their diffs. `-L` follows the line back through earlier edits of the file:
+   `-L` traces a line of the last commit, not of the working tree, so first find each pin's line there. When `git diff --quiet HEAD -- <path>` succeeds, the file has no uncommitted change and the pin's `line` is the one. Otherwise, find the value in `git show HEAD:<path>` as the pin's `target` locates it, and use that line. A pin that is not in the last commit has no history yet: skip it, and never pass `-L` a line the committed file does not have, which stops `git log` with an error.
+
+   For each pin, list its changes over the window with their diffs. `-L` follows the line back through earlier edits of the file:
 
    ```sh
-   git log --since="12 months ago" -n 10 --format='%h%x09%as%x09%an' -L<line>,<line>:<path>
+   git log --since="12 months ago" --format='%h%x09%as%x09%an' -L<line>,<line>:<path>
    ```
 
    `-L` lists every commit that touched the line, so keep only the ones that changed the value. In each diff, find the pin's value in the removed and the added line, as the pin's `target` locates it. A commit is a change only when both lines hold a value and the two differ. A commit that only rewords the line around the value, or adds the value, is not a change. When a pin moved to another line in the same commit, `-L` sees an added value and the update goes uncounted. That errs on the safe side: it never raises a rating.
 
    Then sort each change by its author. Only the user knows for sure which accounts their update tools commit as: Updatecli, for one, commits as whatever account owns its token (a GitHub App, `github-actions[bot]` or a person), and leaves out its credit line when the manifest sets `hidecredit`. So ask, once:
-   - If `updatecli/scan.yaml` already has `updater_accounts`, use it, and ask only about authors it does not list that look like a tool.
+   - If `updatecli/scan.yaml` already has `updater_accounts`, use it without asking again about the accounts it lists. Ask only about authors it does not list that look like a tool by the signs in the next point, a credit line included.
    - Otherwise, list the authors of the changes you found, with how many changes each made, and propose which are tools: `dependabot[bot]` is Dependabot, `renovate[bot]` is Renovate, and any other author whose name ends in `[bot]`, the author `updatecli-bot`, or a commit whose message holds the line `Made with ❤️️ by updatecli` (read it with `git log -1 --format=%B <hash>`) is probably a tool. Ask the user to confirm the list, name the tool behind each account, and add any account a tool commits as under a person's name.
 
    A change by an account on the confirmed list is by that tool; any other change is by hand. Record the confirmed list in `updater_accounts` (step 8) so the next scan does not ask again.
@@ -39,7 +41,7 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
 
    Then use what you found:
    - An item changed by hand two or more times in the window is work someone keeps repeating; step 7 raises its rating.
-   - An item that a tool changed, although nothing in the repository covers it, is updated from outside the repository, such as by a Renovate configuration shared across an organisation or an Updatecli pipeline in another repository. Ask the user where it runs, with the questions of step 6. When they confirm, mark the item `covered`, with `covered_by` set to the tool, such as `"dependabot"`, `"renovate"` or `"updatecli"`, and a `note` saying where it runs.
+   - An item that a tool changed, although nothing in the repository covers it, is updated from outside the repository, such as by a Renovate configuration shared across an organisation or an Updatecli pipeline in another repository. Ask the user where it runs, and whether it updates every pin of the item, with the questions of step 6. When it updates only some pins, the item stays `uncovered` so that `add` covers it (N3), and its `note` says which pins the tool updates and where it runs. When it updates every pin, mark the item `covered`, with `covered_by` set to the tool, such as `"dependabot"`, `"renovate"` or `"updatecli"`, and a `note` saying where it runs.
    - An item with no change in the window tells you nothing on its own: the value may have no newer release, or may be stale.
 
 6. **Name the source.** For each item that is not covered, say where a newer value comes from:
@@ -62,7 +64,7 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
 
    Raise or lower a rating when the repository says so, such as a tool that only runs in a release job, and give the reason in one line. Raise the rating of an item by one, up to 5, when step 5 found two or more changes by hand: someone keeps doing that update, and the reason says so. Covered items keep a rating, but the report ranks only what is left to do.
 
-8. **Save the list** to `updatecli/scan.yaml`, always that path, so that `add` and later scans find it. It sits outside `updatecli.d`, so Updatecli never loads it as a manifest (F1, F2). Create the `updatecli/` folder if it is missing. Replace the previous scan, but carry over from it, by `id`: the `excluded` status and `note` of items the user excluded, the `covered` status and `note` of items the user said are updated from outside the repository, their answers to source questions, `updater_accounts`, and each item's `first_seen` date.
+8. **Save the list** to `updatecli/scan.yaml`, always that path, so that `add` and later scans find it. It sits outside `updatecli.d`, so Updatecli never loads it as a manifest (F1, F2). Create the `updatecli/` folder if it is missing. Replace the previous scan, but carry over from it, by `id`: the `excluded` status and `note` of items the user excluded, the `covered` status, `covered_by` and `note` of items the user said are updated from outside the repository, their answers to source questions, `updater_accounts`, and each item's `first_seen` date.
 
    Give each item an `id` in kebab-case, unique in the file and stable from one scan to the next: `add` uses it as the `pipelineid` of the cover. Quote every string, since nothing in the skill's requirements can parse YAML to check the file, and read the file back once after writing it.
 
@@ -117,7 +119,7 @@ Scan writes one file, `updatecli/scan.yaml`, and changes nothing else. Covering 
    ```
 
    - `commit` is `git rev-parse --short HEAD` at scan time; `add` compares it with the current one.
-   - `updater_accounts` lists the commit authors the user confirmed as update tools in step 5, each with its tool. Leave it out when step 5 was skipped.
+   - `updater_accounts` lists the commit authors the user confirmed as update tools in step 5, each with its tool. When step 5 was skipped, keep the previous scan's list, and leave the field out only when there is none.
    - `pins` paths are relative to the repository root. `line` is where the value was at scan time and moves with every edit. `target` says how a pipeline finds the value whatever its line: the target kind, then the fields that locate the value, named as in that target's spec, such as `key` for `yaml`, `json` and `toml`, `keyword` and `matcher` from the `instruction` of `dockerfile`, or `matchpattern` for `file`. Check the fields in the schema (`references/manifest-basics.md`).
    - `transformers` turn the source's value into the pin's, in Updatecli's transformer syntax, such as `trimprefix` or `addprefix`. Leave it out when the pin holds the value as the source returns it.
    - `source.versionfilter` is the limit the pins imply, such as a major or minor version the project stays on. Leave it out when any newer version fits.

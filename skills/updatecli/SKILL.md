@@ -2,7 +2,7 @@
 name: updatecli
 description: Create, review and maintain Updatecli manifests that keep a project's dependencies up to date (Go modules, Dockerfiles, Helm charts, GitHub Actions, npm, Python, Terraform and more), cover one more dependency or tool, hold one back, write and publish new policies, upgrade setups that use deprecated forms, scan a repository for every value that can go stale and rate it, and explain why a dependency is not being updated or a pipeline fails. Use this whenever the user mentions Updatecli, updatecli-compose.yaml, updatecli.d, Updatecli policies or autodiscovery, or asks to automate dependency updates in a repository that uses or could use Updatecli, even if they do not name a subcommand.
 license: Apache-2.0
-compatibility: Needs a shell, the updatecli CLI (latest release, at least the one in metadata.updatecli-version) and jq. Network access for dry runs, policy digests and the newest schemas.
+compatibility: Needs a shell, git, the updatecli CLI (latest release, at least the one in metadata.updatecli-version) and jq. Network access for dry runs, policy digests and the newest schemas.
 metadata:
   version: "0.8.0"
   updatecli-version: "0.126.0"

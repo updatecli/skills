@@ -15,7 +15,7 @@ Agent skills to create, review and maintain [Updatecli](https://www.updatecli.io
 |---------|--------------|
 | `init` | Detects the ecosystems in a repository and writes an `updatecli-compose.yaml` built from published autodiscovery policies |
 | `audit` | Validates and dry runs existing manifests, then reports errors, stale pins, missing coverage and other findings |
-| `scan` | Reads every file of the repository, lists every value that can go stale (versions, checksums, end-of-life dates, copyright years and more), rates each from 1 to 5 and saves the list to `updatecli/scan.yaml` for `add` to work through |
+| `scan` | Reads every file of the repository, lists every value that can go stale (versions, checksums, end-of-life dates, copyright years and more), checks in the Git history whether each one is updated by hand or by a tool, rates each from 1 to 5 and saves the list to `updatecli/scan.yaml` for `add` to work through |
 | `add` | Covers one more dependency, file or tool, with a published policy when one exists or a local pipeline otherwise, then validates and dry runs it |
 | `hold` | Stops updating a dependency, or caps, skips or delays its versions, with the reason written next to the setting, then validates and dry runs it |
 | `policy` | Writes a new policy in the published layout, validates it, and publishes it to your own OCI registry when you ask |
@@ -55,7 +55,7 @@ Or as a standalone skill: copy `skills/updatecli` into `~/.claude/skills/updatec
 
 ## Requirements
 
-You need a shell, `jq` and the `updatecli` CLI (latest release, at least the one named in `metadata.updatecli-version` of `skills/updatecli/SKILL.md`) on your `PATH`. The skill uses `updatecli` to validate and dry run everything it writes, and runs `apply` only when you ask.
+You need a shell, `git`, `jq` and the `updatecli` CLI (latest release, at least the one named in `metadata.updatecli-version` of `skills/updatecli/SKILL.md`) on your `PATH`. The skill uses `updatecli` to validate and dry run everything it writes, and runs `apply` only when you ask. `scan` uses `git` to list the repository's files and, when the clone is not shallow, to see whether each value was last changed by hand or by a tool.
 
 ## Layout
 

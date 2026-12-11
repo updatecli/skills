@@ -9,6 +9,7 @@ This repository holds one Agent Skill, `skills/updatecli`, written to the open [
 - An agent that supports Agent Skills, to load and try the skill.
 - The [`updatecli`](https://www.updatecli.io/docs/prologue/installation/) CLI, latest release. The skill supports only that release, and so should every example you add. `metadata.updatecli-version` in `SKILL.md` names it.
 - `jq`, to query the JSON schemas in `skills/updatecli/references/schemas/`.
+- `git`, which `scan` uses to list the repository's files and read their history.
 
 ## Layout
 

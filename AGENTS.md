@@ -11,7 +11,7 @@ The skill is used by any agent that supports the open [Agent Skills format](http
 - **No substitution or preprocessing:** no environment variables, no `!command` preprocessing and no `@file` imports. `$ARGUMENTS` appears only once, in the routing section of `SKILL.md`, next to the fallback that reads the command from the user's request.
 - **No client features:** do not rely on slash commands, subagents, hooks, plugins or a specific tool name (such as a question dialog, a task list or a web fetch tool). Describe the action instead: "ask the user", "fetch the page", "run `updatecli …`".
 - **No product names:** the skill talks about "the agent" and "the user", never about a specific assistant or vendor.
-- **Requirements:** the skill may rely on a shell, the latest `updatecli` CLI and `jq`, as its `compatibility` field states. Adding a requirement means updating `compatibility`, the README and `CONTRIBUTING.md` in the same change.
+- **Requirements:** the skill may rely on a shell, `git`, the latest `updatecli` CLI and `jq`, as its `compatibility` field states. Adding a requirement means updating `compatibility`, the README and `CONTRIBUTING.md` in the same change.
 
 Packaging for a specific agent lives outside `skills/updatecli/`, such as `.claude-plugin/`. It may use that agent's features, but the skill folder must stay usable on its own.
 

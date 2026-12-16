@@ -5,7 +5,7 @@ license: Apache-2.0
 compatibility: Needs a shell, git, the updatecli CLI (latest release, at least the one in metadata.updatecli-version) and jq. Network access for dry runs, policy digests and the newest schemas.
 metadata:
   version: "0.9.0"
-  updatecli-version: "0.126.0"
+  updatecli-version: "0.127.0"
 ---
 
 # Updatecli

@@ -27,6 +27,7 @@ No published policy covers these today; they need a hand written pipeline in `up
 | Where the version is pinned | Typical source |
 |-----------------------------|----------------|
 | Toolchain files: `.nvmrc`, `.node-version`, `.python-version`, `.go-version`, `.terraform-version`, `.tool-versions`, `rust-toolchain.toml` | `githubrelease`, or the language's release feed |
+| `.updatecli-version`, read by the `version-file` input of `updatecli/updatecli-action`, or the `updatecli` line of `.tool-versions` | `githubrelease` of `updatecli/updatecli`, with a `file` target that sets `matchpattern` and `replacepattern` on the version alone, not `content`: `content` replaces the whole file, so a trailing newline makes every run report a change. A workflow without a version file pins `with.version` instead, which `updatecli/githubaction` covers |
 | Tool versions in Dockerfile `ARG`/`ENV`, Makefile variables, install scripts or `curl` URLs | `githubrelease` of the tool |
 | Tool versions in CI workflows not covered above, such as a `version:` input or an environment variable | `githubrelease` of the tool |
 | Versions quoted in README or documentation, such as install instructions | the same source as the code they describe |
